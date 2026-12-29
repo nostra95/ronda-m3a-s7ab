@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: ronda-m3a-s7ab
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: node test.js
+    startCommand: node server.js
+    healthCheckPath: /

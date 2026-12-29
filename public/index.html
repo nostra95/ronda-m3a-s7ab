@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="ary-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ronda m3a s7ab</title>
+<meta property="og:title" content="Ronda m3a s7ab">
+<meta property="og:description" content="Dkhol tl3eb m3ana Ronda, bla compte w bla installation.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232236a8'/%3E%3Ccircle cx='16' cy='16' r='9' fill='%23ffc928'/%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Lemonada:wght@700&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#2236a8;--deep:#17257c;--night:#101a5c;--sun:#ffc928;--coral:#ff6b52;--mint:#7fe3cf;--card:#fffaf0;--ink:#1a1f4d;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--blue);color:#fff;font:16px/1.45 Rubik,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+.zellige{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72'%3E%3Cg fill='none' stroke='%23fff' stroke-opacity='.09' stroke-width='1.5'%3E%3Cpath d='M20 20h32v32H20z'/%3E%3Cpath d='M36 13.4 58.6 36 36 58.6 13.4 36z'/%3E%3Cpath d='M36 0v13.4M36 58.6V72M0 36h13.4M58.6 36H72'/%3E%3C/g%3E%3C/svg%3E")}
+h1,h2{font-family:Lemonada,Rubik,cursive;line-height:1.1;margin:0;text-wrap:balance}
+button,input{font:inherit;color:inherit}
+button{min-height:46px;border:0;border-radius:12px;padding:10px 18px;font-weight:700;cursor:pointer;background:var(--deep);color:#fff}
+button.go{background:var(--sun);color:var(--ink)}
+button:hover{filter:brightness(1.08)}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
+input[type=text]{width:100%;min-height:48px;border:2px solid transparent;border-radius:12px;background:#fff;color:var(--ink);padding:8px 14px}
+label{font-weight:500}
+
+#home{min-height:100%;display:grid;grid-template-columns:1.1fr 1fr;align-items:center;gap:32px;max-width:1080px;margin:auto;padding:28px max(18px,env(safe-area-inset-left))}
+#home h1{font-size:clamp(38px,7vw,60px)}
+#home .art{display:grid;gap:26px;justify-items:center;text-align:center}
+.fan{display:flex;justify-content:center;height:210px;padding-top:20px}
+.fan .card{--w:112px;margin:0 -20px;transform:rotate(var(--a)) translateY(var(--y))}
+form{display:grid;gap:16px}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:8px;border:0;padding:0;margin:0}
+.pick legend{padding:0 0 6px;font-weight:500}
+.pick label{position:relative;background:var(--deep);border-radius:12px;padding:11px;text-align:center;cursor:pointer}
+.pick input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.pick label:has(:checked){background:#fff;color:var(--ink);font-weight:700}
+.pick label:has(:focus-visible){outline:3px solid var(--mint)}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+.join{border-top:2px solid #ffffff2e;padding-top:16px}
+.join input{text-transform:uppercase;font-weight:700}
+.link{background:none;text-decoration:underline;font-weight:500;padding:6px}
+
+#lobby{min-height:100%;display:grid;align-content:center;gap:20px;max-width:560px;margin:auto;padding:24px 18px;text-align:center}
+#code{font:700 clamp(44px,14vw,72px)/1 Rubik;color:var(--sun);letter-spacing:.08em;margin:4px 0}
+#seats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seat{background:var(--deep);border-radius:14px;padding:14px;min-height:76px;display:grid;align-content:center;text-align:center;font-weight:700;overflow-wrap:anywhere}
+.seat small{font-weight:400;font-size:14px;opacity:.85}
+.seat.free{background:none;border:2px dashed #ffffff66;font-weight:500}
+
+#game{height:100dvh;min-height:540px;display:grid;grid-template-rows:auto auto 1fr auto auto;max-width:980px;margin:auto;padding:max(8px,env(safe-area-inset-top)) 12px max(10px,env(safe-area-inset-bottom))}
+#bar{display:flex;align-items:center;gap:8px}
+#bar button{padding:8px 12px;min-height:44px}
+#score{flex:1;display:flex;justify-content:center;gap:8px}
+#score div{display:flex;align-items:baseline;gap:8px;border-radius:12px;padding:4px 14px;background:var(--mint);color:var(--ink);font-size:14px;font-weight:500}
+#score div+div{background:var(--coral)}
+#score b{font-size:26px;line-height:1.2;font-variant-numeric:tabular-nums}
+#foes{display:flex;justify-content:center;gap:10px;padding:12px 0 4px}
+.who{flex:1;max-width:220px;border-radius:14px;background:var(--deep);padding:9px 8px;text-align:center;position:relative;border:3px solid transparent}
+.who.turn{border-color:var(--sun)}
+.who .n{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.who .n::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;background:var(--coral)}
+.who.us .n::before{background:var(--mint)}
+.who.off{opacity:.65}
+.who small{display:block;font-size:13px;min-height:19px}
+.backs{display:flex;justify-content:center;height:36px;margin-top:4px}
+.backs i{width:24px;height:36px;margin:0 -3px;border-radius:4px;border:2px solid var(--card);background:var(--coral)}
+.call{color:var(--sun);font-weight:700}
+#felt{position:relative;background:var(--deep);border-radius:22px;margin:8px 0;display:grid;place-items:center;padding:10px;overflow:hidden}
+#cards{display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:8px}
+#deck{position:absolute;left:12px;bottom:8px;font-size:14px;opacity:.9}
+#pop{position:absolute;inset:0;display:grid;place-items:start center;padding-top:14px;pointer-events:none;z-index:3}
+#pop span{font:700 clamp(28px,7vw,46px) Lemonada,Rubik;background:var(--sun);color:var(--ink);padding:8px 24px;border-radius:16px;transform:rotate(-4deg);animation:pop .3s}
+#me{display:flex;align-items:center;gap:10px;min-height:44px}
+#status{flex:1;font-weight:700}
+#status small{display:block;font-weight:400;font-size:14px}
+#hand{display:flex;justify-content:center;gap:10px;min-height:calc(var(--h)*1.5 + 14px);padding:10px 0 4px;--h:clamp(84px,24vw,112px)}
+#hand .card{--w:var(--h)}
+#hand button.card:not(:disabled):hover,#hand button.card:not(:disabled):focus-visible{transform:translateY(-10px)}
+#hand button.card:disabled{opacity:1;filter:brightness(.8)}
+.card{--w:clamp(58px,18.5vw,104px);width:var(--w);aspect-ratio:2/3;min-height:0;flex:none;padding:0;border-radius:calc(var(--w)*.09);background:var(--card);box-shadow:0 3px 0 #0b1247;transition:transform .15s;display:block}
+.card svg{display:block;width:100%;height:100%}
+.card.hit{outline:4px solid var(--sun);transform:translateY(-5px)}
+.card.new{animation:drop .28s}
+@keyframes drop{from{transform:translateY(50px) scale(1.12);opacity:.2}}
+@keyframes pop{from{transform:scale(.4)}}
+
+dialog{border:0;border-radius:20px;background:var(--card);color:var(--ink);padding:24px;width:min(460px,calc(100vw - 28px));max-height:88dvh;overflow:auto}
+dialog::backdrop{background:#0b1247c9}
+dialog h2{font-size:28px;margin-bottom:14px}
+dialog table{width:100%;border-collapse:collapse;margin-bottom:18px}
+dialog td,dialog th{padding:8px 4px;border-bottom:1px solid #1a1f4d26;text-align:right;font-variant-numeric:tabular-nums}
+dialog td:first-child,dialog th:first-child{text-align:left}
+dialog tr:last-child td{font-weight:700;font-size:20px;border:0}
+dialog dt{font-weight:700;margin-top:12px}dialog dd{margin:0}
+#says{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--card);color:var(--ink);font-weight:700;padding:12px 20px;border-radius:12px;z-index:20;max-width:92vw}
+#net{position:fixed;inset:0 0 auto;background:var(--coral);color:var(--ink);text-align:center;font-weight:700;padding:6px;z-index:21}
+.bubble{position:absolute;inset:auto 0 -14px;margin:auto;width:max-content;max-width:100%;background:#fff;color:var(--ink);border-radius:12px;padding:5px 12px;font-weight:700;font-size:14px;z-index:4}
+@media(max-width:720px){#home{grid-template-columns:1fr;gap:18px;align-content:center}#home .art{gap:8px}.fan{height:158px}.fan .card{--w:84px}}
+@media(max-height:680px){.backs{display:none}#hand{--h:clamp(64px,18vw,84px)}#cards .card{--w:clamp(48px,12vw,66px)}}
+@media(max-width:480px){#score div{padding:4px 10px;gap:6px}#bar button{padding:8px 10px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body class="zellige">
+<div id="net" hidden>L'connexion t9et3at, kan3awdo...</div>
+
+<main id="home">
+  <div class="art"><div class="fan" id="fan"></div><h1>Ronda m3a s7ab</h1></div>
+  <form id="form">
+    <div><label for="name">Smitek</label><input type="text" id="name" maxlength="14" autocomplete="nickname" placeholder="Smitek"></div>
+    <div id="making" style="display:grid;gap:16px">
+      <fieldset class="pick"><legend>Ch7al d la3bin</legend>
+        <label><input type="radio" name="size" id="s2" value="2" checked>2, rass l rass</label>
+        <label><input type="radio" name="size" id="s4" value="4">4, jouj l jouj</label></fieldset>
+      <fieldset class="pick"><legend>Tal ch7al</legend>
+        <label><input type="radio" name="target" id="t41" value="41" checked>41 no9ta</label>
+        <label><input type="radio" name="target" id="t21" value="21">21, sri3a</label></fieldset>
+      <div class="row"><button class="go" id="create">Sawb partie</button><button type="button" id="solo">Tl3eb m3a l'bot</button></div>
+    </div>
+    <div class="join"><label for="room">3ndek code?</label><div class="row"><input type="text" id="room" maxlength="5" autocomplete="off" placeholder="Code" style="flex:2"><button type="button" id="join">Dkhol</button></div></div>
+    <button type="button" class="link" data-rules>L9awa3id</button>
+  </form>
+</main>
+
+<main id="lobby" hidden>
+  <div>Code dyal l'partie<div id="code"></div></div>
+  <div class="row"><button class="go" id="copy">Copier l'lien</button><button id="wa">Sift f WhatsApp</button></div>
+  <div id="seats"></div>
+  <div class="row"><button id="quit1">Khrej</button><button class="go" id="start">Bda</button></div>
+  <div id="wait"></div>
+</main>
+
+<main id="game" hidden>
+  <div id="bar"><button id="quit2">Khrej</button><div id="score"></div><button data-rules>L9awa3id</button></div>
+  <div id="foes"></div>
+  <div id="felt" class="zellige"><div id="cards"></div><div id="deck"></div><div id="pop"></div></div>
+  <div id="me"><div id="status" aria-live="polite"></div><button id="talk">Hder</button></div>
+  <div id="hand"></div>
+</main>
+
+<dialog id="result"><h2 id="rt"></h2><table id="rtab"></table><div class="row"><button id="rquit">Khrej</button><button class="go" id="rgo"></button></div></dialog>
+<dialog id="talkbox"><h2>Hder m3ahom</h2><div id="says"></div></dialog>
+<dialog id="sure"><h2>Bghiti tkhrej?</h2><p>Bot ghadi yakhod blastek, w ma t9derch trje3.</p><div class="row"><button id="stay">B9a</button><button class="go" id="really">Khrej</button></div></dialog>
+<dialog id="rules"><h2>L9awa3id</h2><dl>
+<dt>Lwra9</dt><dd>40 wer9a, men 1 tal 7, w 10, 11, 12. Kol wa7ed kayakhod 3, w 4 kaynzlo f tabla.</dd>
+<dt>Kifach takol</dt><dd>L3eb wer9a b7al wa7da f tabla. Katakhod hiya w ga3 li mtab3in men fo9ha: 6 kataklo 6, 7, 10. Men be3d 7 kayji 10.</dd>
+<dt>Derba, 1 no9ta</dt><dd>Kliti l'wer9a li yallah l3ebha li 9eblek. F 4 d la3bin, talet kayrbe7 5 w rabe3 10.</dd>
+<dt>Missa, 1 no9ta</dt><dd>Khwiti tabla. Ma kat7sebch f akher wer9a.</dd>
+<dt>Ronda 1, Tringa 5</dt><dd>Jouj wla tlata b7al b7al f yeddek. L'jeu kay3lenha bo7do. Li 3ndo l9wiya kayakhod n9at dyal koulchi, melli kaysaliw lwra9 li f yeddin.</dd>
+<dt>Lekher</dt><dd>Li b9a f tabla kaymchi l akher wa7ed kla. Kol wer9a fo9 20 b no9ta.</dd></dl>
+<p>L9awa3id kaytbedlo men mdina l mdina. Hado homa li khddam bihom had l'jeu.</p><button class="go" id="rclose">Safi</button></dialog>
+<div id="toast" role="status" hidden></div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const SAY = ['Tbarkllah!', 'Zwina!', 'Hahaha', 'Zreb chwiya', 'Ma t9e9ch', 'Bsa7tek'];
+const SUIT = { oros: "dhab", copas: 'kass', espadas: 'sif', bastos: '3sa' };
+const mem = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} } };
+
+// ---- Card art, drawn on a 100 x 150 card. Pips are centred on 0,0, about 40 tall.
+const PIP = {
+  oros: '<circle r="17" fill="#f2b21b"/><circle r="17" fill="none" stroke="#b9740c" stroke-width="2.5"/><circle r="10.5" fill="#d8402f"/><path d="M0-9 2.6-2.6 9 0 2.600 2.600 0 9-2.600 2.600-9 0-2.600-2.600z" fill="#ffe08a"/>',
+  copas: '<path d="M-14-18h28c0 15-5 21-11 23v7h8v6h-22v-6h8V5c-6-2-11-8-11-23z" fill="#d8402f"/><path d="M-14-18h28l-.7 6h-26.600z" fill="#f2b21b"/><path d="M-9-9c1 6 3 9 5 10" fill="none" stroke="#ff9c8c" stroke-width="2.500"/>',
+  espadas: '<path d="M0-21 5-14V7H-5v-21z" fill="#4c86d9"/><path d="M0-21V7h-5v-21z" fill="#9cc3f5"/><path d="M-12 6h24v5h-24z" fill="#f2b21b"/><path d="M-3 11h6v7h-6z" fill="#8a3b1d"/><circle cy="19" r="3.500" fill="#f2b21b"/>',
+  bastos: '<path d="M-5 20C-7 5-11-8-7-16-3-23 6-22 8-15 10-6 5 6 4 20z" fill="#2f8f4e"/><path d="M-7-14c-3 9 1 20 2 32" fill="none" stroke="#7cc98f" stroke-width="2.500"/><circle cx="3" cy="-9" r="3" fill="#1c5e33"/><circle cx="0" cy="5" r="2.500" fill="#1c5e33"/><path d="M8-8l7-5-1 8z" fill="#2f8f4e"/>'
+};
+const COL = { oros: ['#d8402f', '#f2b21b'], copas: ['#8e2443', '#ff9c5a'], espadas: ['#2a56a8', '#9cc3f5'], bastos: ['#1f6e3c', '#f2b21b'] };
+const at = (x, y, k, s) => `<g transform="translate(${x} ${y}) scale(${k})">${PIP[s]}</g>`;
+const L = 32, M = 50, R = 68;
+const SPOTS = { 1: [[M, 75, 1.9]], 2: [[M, 45, 1.15], [M, 105, 1.15]], 3: [[M, 36], [M, 75], [M, 114]], 4: [[L, 48], [R, 48], [L, 103], [R, 103]], 5: [[L, 42], [R, 42], [M, 75], [L, 109], [R, 109]], 6: [[L, 38], [R, 38], [L, 75], [R, 75], [L, 112], [R, 112]], 7: [[L, 38], [R, 38], [L, 80], [R, 80], [L, 116], [R, 116], [M, 57, .72]] };
+function figure(r, s) {
+  const [a, b] = COL[s], skin = '#f0bd92';
+  const face = '<path d="M46 50h2M54 50h2" stroke="#1a1f4d" stroke-width="2.500"/><path d="M47 57q3 3 6 0" fill="none" stroke="#1a1f4d" stroke-width="1.500"/>';
+  if (r === 11) return `<path d="M28 128V96c0-10 8-16 20-16h22c6 0 9 5 9 11v37h-9v-22H38v22z" fill="#8a4b26"/><path d="M34 98 20 72l3-15 8-5 2-7 5 7c7 5 10 14 10 28z" fill="#a65d32"/><path d="M38 50c10 6 13 17 12 30l-6-2c0-12-3-19-9-25z" fill="#4a2412"/><circle cx="29" cy="60" r="2" fill="#1a1f4d"/><path d="M47 60h22l5 38H48z" fill="${a}"/><path d="M47 76h25l1 6H48z" fill="${b}"/><path d="M53 96h12v20H53z" fill="${a}"/><circle cx="58" cy="50" r="10" fill="${skin}"/><path d="M46 46q12-17 24 0z" fill="${b}"/><path d="M54 50h2M61 50h2" stroke="#1a1f4d" stroke-width="2.500"/>${at(80, 40, .68, s)}`;
+  const robe = r === 12 ? `<path d="M30 128 36 72q14-10 28 0l6 56z" fill="${a}"/><path d="M44 68h12l3 60H41z" fill="${b}"/><path d="M30 128l1-9h38l1 9z" fill="#fff"/>` : `<path d="M34 104 37 71q13-9 26 0l3 33z" fill="${a}"/><path d="M34 92h32v6H34z" fill="${b}"/><path d="M40 104h8v24h-8zM52 104h8v24h-8z" fill="${b}"/><path d="M37 124h11v5H37zM52 124h11v5H52z" fill="#4a2412"/>`;
+  const hat = r === 12 ? `<path d="M37 44 34 25l9 8 7-11 7 11 9-8-3 19z" fill="#f2b21b"/><path d="M37 41h26v5H37z" fill="#b9740c"/><path d="M39 55q11 20 22 0l-1 9q-10 12-20 0z" fill="#6b3a1e"/>` : `<path d="M36 45q2-16 17-15 11 1 11 15z" fill="${a}"/><path d="M57 33q10-12 14-4-4 8-13 8z" fill="${b}"/>`;
+  return `${robe}<circle cx="50" cy="52" r="13" fill="${skin}"/>${face}${hat}<path d="M62 76 76 66l4 6-15 15z" fill="${a}"/><circle cx="78" cy="68" r="4.500" fill="${skin}"/>${at(80, 48, .72, s)}`;
+}
+const svgCard = c => `<svg viewBox="0 0 100 150" aria-hidden="true"><rect x="7" y="7" width="86" height="136" rx="5" fill="none" stroke="#1a1f4d" stroke-opacity=".28" stroke-width="1.500"/><g>${c.r > 9 ? figure(c.r, c.s) : SPOTS[c.r].map(([x, y, k]) => at(x, y, k || .86, c.s)).join('')}</g>${['', 'transform="rotate(180 50 75)"'].map(t => `<g ${t}><rect x="4" y="3" width="${c.r > 9 ? 25 : 16}" height="23" fill="#fffaf0"/><text x="6" y="22" font-family="Rubik,sans-serif" font-weight="700" font-size="21" fill="#1a1f4d">${c.r}</text></g>`).join('')}</svg>`;
+function cardEl(c, tag = 'div') {
+  const e = el(tag, 'card');
+  e.innerHTML = svgCard(c); // only numbers and suit names from the server's fixed deck
+  e.setAttribute('aria-label', `${c.r} ${SUIT[c.s]}`);
+  if (tag === 'div') e.setAttribute('role', 'img');
+  return e;
+}
+[[{ r: 7, s: 'espadas' }, -16, 10], [{ r: 12, s: 'oros' }, -5, 0], [{ r: 1, s: 'copas' }, 6, 0], [{ r: 11, s: 'bastos' }, 17, 12]].forEach(([c, a, y]) => { const e = cardEl(c); e.style.cssText = `--a:${a}deg;--y:${y}px`; $('fan').append(e); });
+
+// ---- Connection
+let me = null, es = null, S = null, queue = [], busy = false, seen = 0, lanUrl = null, sent = false, deadline = 0;
+async function post(name, body) {
+  const r = await fetch('/api/' + name, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || 'Chi mochkil, 3awed');
+  return j;
+}
+let tt;
+function toast(t) { $('toast').textContent = t; $('toast').hidden = false; clearTimeout(tt); tt = setTimeout(() => $('toast').hidden = true, 2600); }
+const act = (type, more) => post('act', { ...me, type, ...more }).catch(e => { sent = false; toast(e.message); if (S && S.phase !== 'lobby') draw(S); });
+function show(id) { for (const x of ['home', 'lobby', 'game']) $(x).hidden = x !== id; }
+
+function connect(m) {
+  me = m; seen = 0; queue = []; S = null;
+  mem.set('ronda:' + m.room, m.token);
+  history.replaceState(null, '', '?r=' + m.room);
+  es?.close();
+  es = new EventSource(`/api/events?room=${m.room}&token=${encodeURIComponent(m.token)}`);
+  es.onopen = () => $('net').hidden = true;
+  es.onerror = () => {
+    if (es.readyState === 2) { goHome(); toast('Had l\'partie salat'); } else $('net').hidden = false;
+  };
+  es.addEventListener('state', e => { const s = JSON.parse(e.data); s.at = Date.now(); queue.push(s); pump(); });
+  es.addEventListener('emote', e => { const { seat, text } = JSON.parse(e.data); bubble(seat, text); });
+}
+function goHome() {
+  if (me) mem.set('ronda:' + me.room, null);
+  es?.close(); es = null; me = null; S = null; queue = [];
+  document.querySelectorAll('dialog[open]').forEach(d => d.close());
+  $('net').hidden = true; $('room').value = '';
+  history.replaceState(null, '', location.pathname);
+  show('home');
+}
+
+// ---- Show each move before the state that follows it
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function pump() {
+  if (busy) return;
+  busy = true;
+  while (queue.length) {
+    const s = queue.shift(), mv = s.move, mine = me;
+    if (mv && mv.id !== seen && S && S.phase !== 'lobby' && queue.length < 3) {
+      const quiet = !mv.taken.length && !mv.stole && !mv.events.length;
+      if (!quiet) {
+        draw(s, mv);
+        await sleep(mv.events.length || mv.shown.length ? 1700 : 1000);
+        if (me !== mine) continue;
+      }
+    }
+    if (mv) seen = mv.id; else seen = 0;
+    S = s; sent = false;
+    if (s.phase === 'lobby') lobby(s); else draw(s);
+  }
+  busy = false;
+}
+
+// ---- Screens
+const url = () => (/^(localhost|127\.)/.test(location.hostname) && lanUrl ? lanUrl : location.origin) + '/?r=' + me.room;
+function lobby(s) {
+  show('lobby');
+  $('code').textContent = s.code;
+  $('seats').replaceChildren(...s.players.map((p, i) => {
+    const team = s.size === 4 ? (i % 2 ? 'Fer9a 2' : 'Fer9a 1') : '';
+    if (!p) { const b = el('button', 'seat free', 'Blassa khawya'); b.append(el('small', '', s.size === 4 ? team + ', dir hna' : 'Kantsennaw')); b.onclick = () => act('sit', { seat: i }); return b; }
+    const d = el('div', 'seat', p.name + (i === s.you ? ' (ana)' : ''));
+    d.append(el('small', '', [team, i === s.host && "moul l'partie", !p.online && 'offline'].filter(Boolean).join(', ')));
+    return d;
+  }));
+  const free = s.players.filter(p => !p).length, host = s.you === s.host;
+  $('start').hidden = !host;
+  $('start').textContent = free ? 'Bda, w kemmel b bot' : 'Bda';
+  $('wait').textContent = host ? (free ? `Ba9i khass ${free}` : 'Koulchi hna') : "Kantsennaw moul l'partie ybda";
+}
+
+const teamName = (s, t) => s.size === 2 ? (t === s.you % 2 ? 'Ana' : s.players[1 - s.you].name) : (t === s.you % 2 ? '7na' : 'Homa');
+function draw(s, mv) {
+  show('game');
+  const mine = s.you % 2, order = [mine, 1 - mine];
+  $('score').replaceChildren(...order.map(t => { const d = el('div', '', teamName(s, t)); d.append(el('b', '', s.scores[t])); return d; }));
+  const live = !mv && s.phase === 'play';
+  const fresh = mv && s.players.every(p => p.count === 3); // new cards were dealt after this move
+  $('foes').replaceChildren(...Array.from({ length: s.size - 1 }, (_, k) => {
+    const i = (s.you + s.size - 1 - k) % s.size, p = s.players[i];
+    const d = el('div', `who${i % 2 === mine ? ' us' : ''}${live && s.turn === i ? ' turn' : ''}${p.online ? '' : ' off'}`);
+    d.dataset.seat = i;
+    d.append(el('div', 'n', p.name), el('small', p.ann && !fresh ? 'call' : '', p.ann && !fresh ? (p.ann === 'ronda' ? 'Ronda!' : 'Tringa!') : p.online ? '' : 'offline'));
+    const b = el('div', 'backs'); for (let j = 0; j < p.count; j++) b.append(el('i')); d.append(b);
+    return d;
+  }));
+  const table = mv ? [...mv.before, mv.card] : s.table;
+  $('cards').replaceChildren(...table.map(c => {
+    const e = cardEl(c);
+    if (mv && (mv.taken.includes(c.id) || (c.id === mv.card.id && (mv.taken.length || mv.stole)))) e.classList.add('hit');
+    if (s.move && c.id === s.move.card.id && (mv || !s.move.taken.length)) e.classList.add('new');
+    return e;
+  }));
+  $('deck').textContent = s.deck ? `Ba9i ${s.deck} wer9a` : 'Akher tfri9a';
+  $('pop').replaceChildren();
+  if (mv?.events.length) $('pop').append(el('span', '', mv.events.map(e => `${e.label} +${e.pts}`).join(', ')));
+
+  const my = live && s.turn === s.you, cur = s.players[s.turn], st = $('status');
+  deadline = my && s.left ? s.at + s.left : 0;
+  st.replaceChildren(document.createTextNode(mv ? (mv.seat === s.you ? 'L3ebti' : `${s.players[mv.seat].name} l3eb`) : my ? 'Nobtek, khtar wer9a' : live ? `Nouba dyal ${cur.name}` : ''));
+  const info = el('small'); info.id = 'info'; st.append(info);
+  const ann = s.players[s.you].ann;
+  info.dataset.base = !mv && ann ? `3ndek ${ann === 'ronda' ? 'Ronda' : 'Tringa'}, t3elnat` : '';
+  if (mv?.shown.length) info.dataset.base = mv.shown.map(a => `${s.players[a.seat].name}: ${a.type} d ${a.r}`).join(', ');
+  tick();
+  $('hand').replaceChildren(...(fresh ? [] : s.hand).map(c => {
+    const b = cardEl(c, 'button'); b.disabled = !my || sent;
+    b.onclick = () => { if (sent) return; sent = true; $('hand').querySelectorAll('button').forEach(x => x.disabled = true); act('play', { card: c.id }); };
+    return b;
+  }));
+  if (!mv && (s.phase === 'roundEnd' || s.phase === 'over')) result(s); else if ($('result').open) $('result').close();
+}
+function tick() {
+  const i = $('info'); if (!i) return;
+  const left = deadline ? Math.ceil((deadline - Date.now()) / 1000) : 99;
+  i.textContent = [i.dataset.base, left <= 15 ? `Ba9i ${Math.max(0, left)} s` : ''].filter(Boolean).join('. ');
+}
+setInterval(tick, 500);
+
+function result(s) {
+  const mine = s.you % 2, o = [mine, 1 - mine], over = s.phase === 'over';
+  $('rt').textContent = over ? (s.winner === mine ? 'Rbe7ti, tbarkllah!' : `${s.size === 2 ? s.players[1 - s.you].name + ' rbe7' : 'Homa li rb7o'}`) : 'Salaw lwra9';
+  const rows = [['', ...o.map(t => teamName(s, t))]];
+  if (s.summary) rows.push(['Lwra9', ...o.map(t => s.summary.piles[t])], ['Fo9 20', ...o.map(t => '+' + s.summary.bonus[t])]);
+  rows.push([`Majmou3 / ${s.target}`, ...o.map(t => s.scores[t])]);
+  $('rtab').replaceChildren(...rows.map((r, i) => { const tr = el('tr'); r.forEach(x => tr.append(el(i ? 'td' : 'th', '', x))); return tr; }));
+  const wait = over && s.you !== s.host;
+  $('rgo').textContent = over ? (wait ? "Kantsennaw moul l'partie" : 'Partie khra') : 'Kemmel';
+  $('rgo').disabled = wait;
+  $('rgo').onclick = () => act(over ? 'again' : 'next');
+  if (!$('result').open) $('result').showModal();
+}
+function bubble(seat, text) {
+  if (!S || S.phase === 'lobby') return;
+  if (seat === S.you) return toast(text);
+  const w = document.querySelector(`.who[data-seat="${seat}"]`); if (!w) return;
+  w.querySelector('.bubble')?.remove();
+  const b = el('div', 'bubble', text); w.append(b); setTimeout(() => b.remove(), 2500);
+}
+
+// ---- Buttons
+const name = () => { const n = $('name').value.trim(); mem.set('ronda:name', n); return n; };
+const val = n => +document.querySelector(`input[name=${n}]:checked`).value;
+async function enter(fn) { try { connect(await fn()); } catch (e) { toast(e.message); } }
+const make = solo => enter(() => post('create', { name: name(), size: val('size'), target: val('target'), solo }));
+const join = () => { const room = $('room').value.trim().toUpperCase(); if (room.length !== 5) return toast('L\'code fih 5 d l7orof'); enter(() => post('join', { name: name(), room, token: mem.get('ronda:' + room) || undefined })); };
+$('form').onsubmit = e => { e.preventDefault(); $('room').value.trim() ? join() : make(false); };
+$('create').onclick = e => { e.preventDefault(); make(false); };
+$('solo').onclick = () => make(true);
+$('join').onclick = join;
+$('copy').onclick = async () => { try { await navigator.clipboard.writeText(url()); toast('L\'lien t copia'); } catch { toast(url()); } };
+$('wa').onclick = () => window.open('https://wa.me/?text=' + encodeURIComponent('Aji nl3bo Ronda! ' + url()), '_blank', 'noopener');
+$('start').onclick = () => act('start');
+const quit = async () => { if (me) await post('act', { ...me, type: 'leave' }).catch(() => {}); goHome(); };
+$('quit1').onclick = quit; $('really').onclick = quit; $('rquit').onclick = quit;
+$('quit2').onclick = () => $('sure').showModal();
+$('stay').onclick = () => $('sure').close();
+$('rclose').onclick = () => $('rules').close();
+document.querySelectorAll('[data-rules]').forEach(b => b.onclick = () => $('rules').showModal());
+$('talk').onclick = () => $('talkbox').showModal();
+$('says').append(...SAY.map((t, n) => { const b = el('button', '', t); b.onclick = () => { $('talkbox').close(); act('emote', { n }); }; return b; }));
+$('result').oncancel = e => e.preventDefault();
+
+$('name').value = mem.get('ronda:name') || '';
+fetch('/api/info').then(r => r.json()).then(j => lanUrl = j.lan).catch(() => {});
+const r = (new URLSearchParams(location.search).get('r') || '').toUpperCase().slice(0, 5);
+if (r) {
+  $('room').value = r;
+  const token = mem.get('ronda:' + r);
+  if (token) enter(() => post('join', { room: r, token }));
+  else { $('making').style.display = 'none'; document.querySelector('.join').style.cssText = 'border:0;padding:0'; $('join').className = 'go'; $('name').focus(); }
+}
+}
+</script>
+</body>
+</html>

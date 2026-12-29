@@ -1,0 +1,9 @@
+{
+  "name": "ronda-online",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Ronda, online with friends",
+  "main": "server.js",
+  "scripts": { "start": "node server.js", "test": "node test.js" },
+  "engines": { "node": ">=18" }
+}
