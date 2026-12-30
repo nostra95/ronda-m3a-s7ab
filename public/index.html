@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ary" dir="rtl" data-google="__GOOGLE_CLIENT_ID__">
+<html lang="ary" dir="rtl" data-mail="__MAIL__">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -30,7 +30,7 @@ button:disabled{cursor:default}
 .btn:disabled{opacity:.6}
 .sq{width:46px;height:46px;display:grid;place-items:center;border-radius:13px;background:linear-gradient(#1b7f7c,var(--teal));border:2px solid var(--gold);box-shadow:0 0 0 2px #3a1c0d,0 4px 0 2px #0005;color:var(--cream);flex:none}
 .sq svg{width:26px;height:26px}
-input[type=text]{width:100%;min-height:50px;border:2px solid var(--brass);border-radius:12px;background:#fff;color:var(--ink);padding:6px 14px;font-size:18px;user-select:text;-webkit-user-select:text}
+input:is([type=text],[type=email]){width:100%;min-height:50px;border:2px solid var(--brass);border-radius:12px;background:#fff;color:var(--ink);padding:6px 14px;font-size:18px;user-select:text;-webkit-user-select:text}
 .row{display:flex;gap:14px;flex-wrap:wrap}.row>*{flex:1}
 
 .scene{min-height:100dvh;background:#a8482b url(/home.svg) center/cover fixed no-repeat;padding:max(10px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
@@ -189,8 +189,8 @@ position:relative;height:100dvh;overflow:hidden;direction:ltr;background:radial-
 #say::after{content:"";position:absolute;top:100%;left:26px;border:12px solid #0000;border-top-color:var(--gold);border-bottom:0}
 #say div{display:flex;gap:14px;margin-top:6px;justify-content:center}
 #say .btn{min-height:46px;padding:4px 18px}
-#gbtn{min-height:44px;display:grid;place-items:center;color-scheme:light}
-#gstep{text-align:center}#gstep p{margin:0}
+#mail,#num{direction:ltr;text-align:left}#num{text-align:center;font-size:30px;font-weight:800;letter-spacing:.3em}
+#prof p{margin:0;text-align:center}#sentto{direction:ltr;unicode-bidi:isolate;font-weight:800;overflow-wrap:anywhere}
 #faces label{width:min(76px,100%);aspect-ratio:1;border-radius:50%;background:var(--teal);color:var(--cream);display:grid;place-items:center;text-align:center;font-size:12px;line-height:1.1;cursor:pointer;border:3px solid #fff;position:relative}
 #faces label svg{width:26px}#faces label input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
 #faces label:has(:focus-visible){outline:3px solid #1f63b5}
@@ -281,9 +281,12 @@ position:relative;height:100dvh;overflow:hidden;direction:ltr;background:radial-
   <div id="arches2"></div></div></dialog>
 <dialog id="joinbox"><form class="panel stack" method="dialog"><h2 class="tab">دخل لطابلة</h2><button type="button" class="x" data-x aria-label="سد">✕</button>
   <div><label for="room">الكود ديال الطابلة</label><input type="text" id="room" maxlength="5" autocomplete="off" autocapitalize="characters"></div><button class="btn" id="join">دخل</button></form></dialog>
-<dialog id="prof"><form class="panel stack" method="dialog"><h2 class="tab" id="ptitle"></h2><button type="button" class="x" data-x aria-label="سد">✕</button>
-  <div id="gstep" class="stack"><p>دخل بالجيميل ديالك باش دير الكونط. گوگل هو اللي كيأكد أنه ديالك.</p><div id="gbtn"></div><p><small>ما كنشوفوش المودباس، وما كنسجلوش الجيميل ديالك.</small></p></div>
-  <div id="pstep" class="stack"><div><label for="name">سميتك</label><input type="text" id="name" maxlength="14" autocomplete="nickname"></div><div><div id="flabel">ختار صورة، ولا حط تصويرتك</div><div id="faces" role="radiogroup" aria-labelledby="flabel"></div></div><button class="btn">صافي</button><button type="button" class="link" id="out">بدل الكونط</button></div></form></dialog>
+<dialog id="prof"><form class="panel stack" method="dialog" novalidate><h2 class="tab" id="ptitle"></h2><button type="button" class="x" data-x aria-label="سد">✕</button>
+  <div id="nstep"><label for="name">سميتك</label><input type="text" id="name" maxlength="14" autocomplete="nickname"></div>
+  <div id="gstep"><label for="mail">الجيميل ديالك</label><input type="email" id="mail" maxlength="80" autocomplete="email" placeholder="smiya@gmail.com"></div>
+  <div id="cstep" class="stack"><p>صيفطنا ليك كود فيه 6 ديال الأرقام لـ<br><span id="sentto"></span></p><div><label for="num">الكود</label><input type="text" id="num" maxlength="6" inputmode="numeric" autocomplete="one-time-code"></div><p><small>ما لقيتيهش؟ شوف فـSpam.</small></p></div>
+  <div id="pstep"><div id="flabel">ختار صورة، ولا حط تصويرتك</div><div id="faces" role="radiogroup" aria-labelledby="flabel"></div></div>
+  <button class="btn" id="go"></button><button type="button" class="link" id="again">صيفط كود آخر، ولا بدل الجيميل</button><button type="button" class="link" id="out">بدل الكونط</button></form></dialog>
 <dialog id="settings"><div class="panel stack"><h2 class="tab">الإعدادات</h2><button class="x" data-x aria-label="سد">✕</button>
   <div class="set"><span>الأصوات</span><button class="btn alt" id="mute"></button></div><button class="btn alt" data-rules>تعلم اللعب</button><button class="btn" id="quit2">خرج من الطرح</button></div></dialog>
 <dialog id="result"><div class="panel"><h2 class="tab" id="rt"></h2><table id="rtab"></table><div class="row"><button class="btn alt" id="rquit">خرج</button><button class="btn" id="rgo"></button></div></div></dialog>
@@ -852,8 +855,12 @@ function bubble(seat, text) {
 const open = id => { closeAll(); $(id).showModal(); };
 const myName = () => mem.get('ronda:name') || '';
 const target = () => +document.querySelector('input[name=target]:checked').value;
-const G_ID = document.documentElement.dataset.google; // empty until Google sign-in is set up
-const signed = () => !G_ID || !!mem.get('ronda:ses'), hasAccount = () => signed() && !!myName();
+const MAIL = !!document.documentElement.dataset.mail; // off until the server can send e-mails
+// The address a code was sent to. Kept for ten minutes: phones often reload the page after a visit to the mail app.
+let waiting = '';
+const setWaiting = m => { waiting = m; mem.set('ronda:wait', m ? Date.now() + ' ' + m : null); };
+{ const [at, m] = (mem.get('ronda:wait') || '').split(' '); if (m && Date.now() - at < 6e5) waiting = m; }
+const signed = () => !MAIL || !!mem.get('ronda:ses'), hasAccount = () => signed() && !!myName();
 const card = () => ({ name: myName(), av: myAv, pic: usePic ? myPic : undefined, session: mem.get('ronda:ses') || undefined });
 async function enter(fn) {
   try { connect(await fn()); }
@@ -862,22 +869,6 @@ async function enter(fn) {
 let then = null; // what to do once the player has an account
 const named = fn => { if (hasAccount()) return fn(); then = fn; openProf(); };
 const make = (size, solo) => named(() => enter(() => post('create', { ...card(), size, target: solo ? 41 : target(), solo })));
-
-let gsi = null;
-function googleButton() {
-  gsi ??= new Promise((ok, no) => { const j = el('script'); j.src = 'https://accounts.google.com/gsi/client'; j.onload = ok; j.onerror = no; document.head.append(j); }).then(() => google.accounts.id.initialize({ client_id: G_ID, callback: onGoogle }));
-  gsi.then(() => { $('gbtn').replaceChildren(); google.accounts.id.renderButton($('gbtn'), { theme: 'filled_blue', size: 'large', shape: 'pill', text: 'continue_with', locale: 'ar', width: 260 }); })
-    .catch(() => { gsi = null; const b = el('button', 'btn alt', 'گوگل ما جاوبش، عاود'); b.type = 'button'; b.onclick = googleButton; $('gbtn').replaceChildren(b); });
-}
-async function onGoogle({ credential }) {
-  try {
-    const j = await post('google', { credential });
-    mem.set('ronda:ses', j.session);
-    if (!myName()) mem.set('ronda:name', j.name);
-    if (!myPic && j.picture) try { setPic(await shrink(j.picture)); } catch {}
-    drawProfile(); openProf();
-  } catch (e) { toast(e.message); }
-}
 
 function arch(size, title, lines, cards, go) {
   const b = el('button', 'arch' + (size === 2 ? ' b' : '')), f = el('span', 'fan');
@@ -889,11 +880,13 @@ $('arches2').append(arch(4, '2 ضد 2', ['نتا و3 ديال صحابك', '4 ل
 
 function drawProfile() { $('myav').replaceWith(Object.assign(avatar(myAv, usePic && myPic), { id: 'myav' })); $('myname').textContent = myName() || 'سميتك؟'; }
 function openProf() {
-  const g = !signed();
-  $('gstep').hidden = !g; $('pstep').hidden = g; $('out').hidden = !G_ID;
-  $('ptitle').textContent = hasAccount() ? 'الكونط ديالك' : 'دير الكونط ديالك';
+  const step = signed() ? 'p' : waiting ? 'c' : 'g';
+  $('nstep').hidden = step === 'c'; $('gstep').hidden = step !== 'g'; $('cstep').hidden = $('again').hidden = step !== 'c'; $('pstep').hidden = step !== 'p'; $('out').hidden = !MAIL || step !== 'p';
+  $('ptitle').textContent = step === 'c' ? 'أكد الجيميل' : hasAccount() && step === 'p' ? 'الكونط ديالك' : 'دير الكونط ديالك';
+  $('go').textContent = { g: 'صيفط ليا الكود', c: 'أكد', p: 'صافي' }[step];
   $('prof').querySelector('.x').hidden = !hasAccount();
-  $('name').value = myName(); drawFaces(); open('prof'); if (g) googleButton();
+  $('name').value = myName(); $('sentto').textContent = waiting; $('num').value = '';
+  drawFaces(); open('prof'); if (step === 'c') $('num').focus();
 }
 function drawFaces() {
   const tile = (on, label, pic, go) => { const b = el('button'); b.type = 'button'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', on); b.setAttribute('aria-label', label); b.append(pic); b.onclick = () => { go(); drawFaces(); drawProfile(); }; return b; };
@@ -903,8 +896,23 @@ function drawFaces() {
   $('faces').replaceChildren(up, ...(myPic ? [tile(usePic, 'تصويرتي', avatar(0, myPic), () => setPic(myPic))] : []),
     ...FACES.map((_, n) => tile(!usePic && n === myAv, `صورة ${n + 1}`, avatar(n), () => { myAv = n; usePic = false; mem.set('ronda:av', n); mem.set('ronda:usepic', null); })));
 }
-$('prof').querySelector('form').onsubmit = e => { e.preventDefault(); if (!signed()) return; const n = $('name').value.trim(); if (!n) { $('name').focus(); return toast('كتب سميتك'); } mem.set('ronda:name', n); drawProfile(); $('prof').close(); const f = then; then = null; f?.(); };
-$('out').onclick = () => { for (const k of ['ses', 'name', 'pic', 'usepic']) mem.set('ronda:' + k, null); myPic = ''; usePic = false; window.google?.accounts.id.disableAutoSelect(); drawProfile(); openProf(); };
+$('prof').querySelector('form').onsubmit = async e => {
+  e.preventDefault(); if ($('go').disabled) return;
+  const n = $('name').value.trim(), mail = $('mail').value.trim();
+  if (!n) { $('name').focus(); return toast('كتب سميتك'); }
+  mem.set('ronda:name', n); drawProfile();
+  if (signed()) { $('prof').close(); const f = then; then = null; return f?.(); }
+  $('go').disabled = true;
+  try {
+    if (!waiting) { await post('code', { email: mail }); setWaiting(mail); $('toast').hidden = true; }
+    else { mem.set('ronda:ses', (await post('confirm', { email: waiting, code: $('num').value })).session); setWaiting(''); toast('الجيميل ديالك تأكد'); }
+    openProf();
+  } catch (e) { toast(e.message); if (e.status === 410) { setWaiting(''); openProf(); toast(e.message); } else if (waiting) $('num').select(); }
+  $('go').disabled = false;
+};
+$('num').oninput = () => { $('num').value = $('num').value.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g, ''); if ($('num').value.length === 6) $('prof').querySelector('form').requestSubmit(); };
+$('again').onclick = () => { $('mail').value = waiting; setWaiting(''); openProf(); };
+$('out').onclick = () => { for (const k of ['ses', 'name', 'pic', 'usepic']) mem.set('ronda:' + k, null); myPic = ''; usePic = false; drawProfile(); openProf(); };
 $('prof').addEventListener('cancel', e => { if (hasAccount()) then = null; else e.preventDefault(); });
 $('profile').onclick = openProf;
 $('make').onclick = () => open('makebox');

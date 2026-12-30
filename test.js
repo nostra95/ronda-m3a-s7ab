@@ -87,19 +87,25 @@ for (let i = 0; i < 2000; i++) {
 }
 console.log(`ok: rules + 2000 full games, ${rounds} complete rounds`);
 
-// Google sign-in: only a fresh proof, signed by Google, made for this site, with a confirmed address
-{
-  const A = require('./auth'), { generateKeyPairSync, sign } = require('crypto');
-  const pair = () => generateKeyPairSync('rsa', { modulusLength: 2048 }), k = pair(), other = pair(), now = 1e9;
-  const keys = [{ ...k.publicKey.export({ format: 'jwk' }), kid: 'a' }], b = o => Buffer.from(JSON.stringify(o)).toString('base64url');
-  const make = (more = {}, by = k, head = {}) => { const s = b({ alg: 'RS256', kid: 'a', ...head }) + '.' + b({ aud: 'me', iss: 'https://accounts.google.com', exp: now + 60, iat: now, email_verified: true, sub: '1', ...more }); return s + '.' + sign('RSA-SHA256', Buffer.from(s), by.privateKey).toString('base64url'); };
-  const ok = (...a) => !!A.check(make(...a), 'me', keys, now);
-  assert(ok());
-  for (const bad of [{ aud: 'x' }, { iss: 'x' }, { exp: now - 1 }, { email_verified: false }, { sub: undefined }]) assert(!ok(bad));
-  assert(!ok({}, other)); assert(!ok({}, k, { kid: 'z' })); assert(!ok({}, k, { alg: 'none' }));
-  for (const junk of ['', 'a.b.c', null, {}]) assert(!A.check(junk, 'me', keys, now));
-  assert(!A.check(make({ aud: '' }), '', keys, now));
-  const s = A.session('1'); assert(A.who(s)); assert.equal(A.who(s), A.who(A.session('1'))); assert.notEqual(A.who(s), A.who(A.session('2')));
-  assert.equal(A.who(s.slice(0, -2) + 'xx'), null); assert.equal(A.who(b({ id: 'x', exp: 9e15 }) + '.x'), null); assert.equal(A.who(A.session('1', 0)), null); assert.equal(A.who(), null);
-  console.log('ok: sign-in');
-}
+// accounts: the code sent to the inbox, and nothing else, opens a session
+(async () => {
+  const A = require('./auth'); let t = 1e9, box = [], broken = false;
+  const make = o => A.makeCodes({ mail: async (to, code) => { if (broken) throw new Error('down'); box.push({ to, code }); }, now: () => t, ...o });
+  const no = (f, code) => assert.rejects(async () => f(), e => e.code === code);
+  assert.equal(A.inbox(' A.b+x@Gmail.com '), 'ab@gmail.com');
+  for (const bad of ['', null, 'a@yahoo.com', 'a@gmail.com.evil.com', 'a@gmail.com\nBcc: b@gmail.com', '+x@gmail.com', 'a b@gmail.com']) assert.equal(A.inbox(bad), null);
+  let c = make(); await no(() => c.ask('a@yahoo.com', 'i'), 400);
+  await c.ask('a.b@gmail.com', 'i'); assert.match(box[0].code, /^\d{6}$/); assert.equal(box[0].to, 'a.b@gmail.com');
+  await no(() => c.ask('ab@gmail.com', 'i'), 429);
+  const wrong = box[0].code === '000000' ? '000001' : '000000';
+  await no(() => c.confirm('ab@gmail.com', wrong), 400); await no(() => c.confirm('other@gmail.com', box[0].code), 410);
+  const s = c.confirm('ab@gmail.com', box[0].code); assert(A.who(s)); await no(() => c.confirm('ab@gmail.com', box[0].code), 410); // once only
+  t += 61e3; await c.ask('ab@gmail.com', 'i'); t += 11 * 60e3; await no(() => c.confirm('ab@gmail.com', box.at(-1).code), 410); // too old
+  await c.ask('ab@gmail.com', 'i'); for (let i = 0; i < 5; i++) await no(() => c.confirm('ab@gmail.com', 'x'), 400); await no(() => c.confirm('ab@gmail.com', box.at(-1).code), 410); // guessing
+  c = make(); for (let i = 0; i < 10; i++) await c.ask(`u${i}@gmail.com`, 'one'); await no(() => c.ask('z@gmail.com', 'one'), 429); await c.ask('z@gmail.com', 'two');
+  c = make({ daily: 2 }); await c.ask('a@gmail.com', 1); await c.ask('b@gmail.com', 2); await no(() => c.ask('c@gmail.com', 3), 429);
+  c = make(); broken = true; const err = console.error; console.error = () => {}; await no(() => c.ask('a@gmail.com', 'i'), 502); console.error = err; broken = false; await c.ask('a@gmail.com', 'i'); // may retry at once
+  assert.equal(A.who(s), A.who(A.session('ab@gmail.com'))); assert.notEqual(A.who(s), A.who(A.session('x')));
+  assert.equal(A.who(s.slice(0, -2) + '..'), null); assert.equal(A.who('e30.x'), null); assert.equal(A.who(A.session('1', 0)), null); assert.equal(A.who(), null);
+  console.log('ok: accounts');
+})().catch(e => { console.error(e); process.exit(1); });

@@ -22,16 +22,16 @@ Ay hébergeur kay9bel Node ghadi ykhddem (Render, Railway, Fly.io, VPS):
 
 ## L'compte b Gmail
 
-Khassek "OAuth client ID" mn Google Cloud (naw3: Web application), w f "Authorized JavaScript origins" l'adresse dyal l'site. 7etto f `GOOGLE_CLIENT_ID`.
+L'la3eb kaykteb smito w Gmail dyalo, kaywslo code dyal 6 ar9am, w kayktbo f l'jeu. Les emails kaysifthom `mail.gs` (Google Apps Script) mn Gmail dyal moul l'jeu, ta9riban 100 f nhar.
 
-- Bla `GOOGLE_CLIENT_ID`: l'la3eb kaykhtar ghir smiya w teswira.
-- `SESSION_SECRET`: ay ktaba twila 3chwa2iya. Blaha, koll mrra l'serveur t3awed ch3el, khass l'la3bin y3awdo ydkhlo.
+- `MAIL_URL`: l'adresse dyal `mail.gs` mn b3d ma deployitih. Khelliha serriya. Blaha, l'la3eb kaykhtar ghir smiya w teswira.
 - Ma kayn ta base de données: smiya w teswira kaynin f téléphone dyal l'la3eb, w l'Gmail ma kaytsejjelch.
 
 ## Les fichiers
 
 - `game.js`: l9awa3id
-- `auth.js`: t2kid dyal Google
+- `auth.js`: l'code dyal t2kid
+- `mail.gs`: kaysift l'code b Gmail
 - `server.js`: les parties w l'online
 - `public/index.html`: l'interface
 - `public/cards.webp`: 40 carta f tswira wa7da (10 f str: 1-7, 10, 11, 12; 3sa, sif, dhab, kass)

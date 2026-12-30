@@ -4,8 +4,7 @@ const { randomInt, randomBytes, createHash } = require('crypto');
 const G = require('./game'), A = require('./auth');
 
 const PORT = process.env.PORT || 3000;
-// The Google client ID is public (every visitor's browser sees it). Empty: players only choose a name and a picture.
-const GID = process.env.GOOGLE_CLIENT_ID || '';
+const codes = A.makeCodes();
 const PAGE = path.join(__dirname, 'public', 'index.html');
 const ART = Object.fromEntries([['/cards.webp', 'image/webp'], ['/home.svg', 'image/svg+xml']].map(([p, type]) => {
   const body = fs.readFileSync(path.join(__dirname, 'public', p));
@@ -42,7 +41,7 @@ function takePic(s) {
   pics.set(id, body);
   return id;
 }
-const signedIn = b => { if (GID && !A.who(b.session)) throw fail('دخل بالجيميل ديالك هو اللول', 401); };
+const signedIn = b => { if (A.on && !A.who(b.session)) throw fail('أكد الجيميل ديالك هو اللول', 401); };
 const human = b => ({ pic: takePic(b.pic), name: cleanName(b.name), av: Number.isInteger(b.av) && b.av >= 0 && b.av < 8 ? b.av : 0, token: randomBytes(18).toString('base64url'), streams: new Set(), bot: false });
 const bot = i => ({ name: BOTS[i % BOTS.length][0], av: BOTS[i % BOTS.length][1], bot: true, streams: new Set() });
 const online = p => p.bot || p.streams.size > 0;
@@ -121,11 +120,14 @@ const find = b => {
 };
 
 const api = {
-  async google(b) {
-    if (!GID) throw fail('?');
-    const c = await A.google(b.credential, GID);
-    if (!c) throw fail('گوگل ما أكدش هاد الجيميل، عاود', 401);
-    return { session: A.session(c.sub), name: cleanName(c.given_name || c.name), picture: typeof c.picture === 'string' ? c.picture : null };
+  async code(b, ip) {
+    if (!A.on) throw fail('?');
+    await codes.ask(b.email, ip);
+    return {};
+  },
+  confirm(b) {
+    if (!A.on) throw fail('?');
+    return { session: codes.confirm(b.email, b.code) };
   },
   create(b) {
     signedIn(b);
@@ -211,8 +213,8 @@ const server = http.createServer(async (req, res) => {
     const url = new URL(req.url, 'http://x');
     const name = url.pathname.startsWith('/api/') ? url.pathname.slice(5) : null;
     if (req.method === 'GET' && url.pathname === '/') {
-      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache', 'referrer-policy': 'strict-origin-when-cross-origin' });
-      return res.end(fs.readFileSync(PAGE, 'utf8').replace('__GOOGLE_CLIENT_ID__', () => GID.replace(/[^\w.-]/g, '')));
+      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache', 'referrer-policy': 'no-referrer' });
+      return res.end(fs.readFileSync(PAGE, 'utf8').replace('__MAIL__', A.on ? '1' : ''));
     }
     if (req.method === 'GET' && Object.hasOwn(ART, url.pathname)) {
       const a = ART[url.pathname], head = { 'content-type': a.type, 'cache-control': 'public, max-age=3600', etag: a.tag };
@@ -253,7 +255,7 @@ const server = http.createServer(async (req, res) => {
       });
       return;
     }
-    if (req.method === 'POST' && name && Object.hasOwn(api, name)) return json(200, await api[name](await readBody(req)));
+    if (req.method === 'POST' && name && Object.hasOwn(api, name)) return json(200, await api[name](await readBody(req), String(req.headers['x-forwarded-for'] || req.socket.remoteAddress).split(',')[0]));
     json(404, { error: 'not found' });
   } catch (e) {
     if (!e.code || typeof e.code !== 'number') console.error(e);
