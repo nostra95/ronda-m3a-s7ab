@@ -13,21 +13,8 @@ function newDeck() {
   return d;
 }
 
-// The opening four cards: all different ranks, and not one run of four.
-function dealTable(deck) {
-  const t = [];
-  while (t.length < 4) {
-    const c = deck.pop();
-    const p = [...t, c].map(x => pos(x.r)).sort((a, b) => a - b);
-    const bad = t.some(x => x.r === c.r) || (p.length === 4 && p[3] - p[0] === 3);
-    if (bad) deck.splice(randomInt(deck.length + 1), 0, c);
-    else t.push(c);
-  }
-  return t;
-}
-
 function newGame(n, target = 41) {
-  const g = { n, target, scores: [0, 0], dealer: randomInt(n), moveId: 0, round: 0 };
+  const g = { n, target, scores: [0, 0], dealer: randomInt(n), moveId: 0, deal: 0, round: 0, told: [{}, {}] };
   startRound(g);
   return g;
 }
@@ -37,7 +24,7 @@ function startRound(g) {
   g.round++;
   g.phase = 'play';
   g.deck = newDeck();
-  g.table = dealTable(g.deck);
+  g.table = [];
   g.piles = [0, 0];
   g.lastCap = null;
   g.summary = null;
@@ -46,15 +33,31 @@ function startRound(g) {
   dealHands(g);
 }
 
+// Four cards each and an empty table. With four players the last deal has only two each (4 + 4 + 2).
 function dealHands(g) {
-  g.hands = Array.from({ length: g.n }, () => g.deck.splice(-3));
+  const each = Math.min(4, g.deck.length / g.n);
+  g.hands = Array.from({ length: g.n }, () => g.deck.splice(-each));
+  g.deal++;
+  g.untouched = true; // nobody has played since the deal
   g.last = null;   // no caida across two deals
   g.steal = null;
-  g.ann = g.hands.map(h => {
-    const twin = h.find((c, i) => h.some((d, j) => j !== i && d.r === c.r));
-    if (!twin) return null;
-    return { type: h.every(c => c.r === twin.r) ? 'tringa' : 'ronda', r: twin.r };
-  });
+  g.ann = Array(g.n).fill(null);   // what each player declared, seen by all
+  g.hold = g.hands.map(holding);   // what each player may declare, private
+}
+
+// The strongest pair, and the triple if there is one: { ronda: rank, tringa: rank }.
+function holding(h) {
+  const best = n => Math.max(0, ...h.map(c => c.r).filter((r, _, all) => all.filter(x => x === r).length >= n));
+  const tringa = best(3), ronda = tringa || best(2);
+  return ronda ? { ronda, ...(tringa && { tringa }) } : null;
+}
+
+// Counts only if said before playing the first card of the deal.
+function declare(g, seat, type) {
+  const h = g.hold[seat];
+  if (g.phase !== 'play' || !h || !['ronda', 'tringa'].includes(type) || !h[type]) throw new Error('nothing to declare');
+  g.ann[seat] = { type, r: h[type] };
+  g.hold[seat] = null;
 }
 
 function add(g, team, pts, label, events) {
@@ -83,12 +86,28 @@ function captures(table, r) {
 }
 
 function play(g, seat, id) {
+  const was = g.scores.slice(), move = playCard(g, seat, id);
+  move.marks = [];
+  g.scores.forEach((now, team) => {
+    const kind = now >= 21 ? 'kbira' : now === 20 ? 'sghira' : null;
+    if (!kind || now <= was[team] || g.told[team][kind] || g.told[team].kbira) return;
+    g.told[team][kind] = true;
+    // the player who made the points: who played, else who declared, else the partner
+    const by = seat % 2 === team ? seat : move.shown.find(a => a.seat % 2 === team)?.seat ?? (seat + 1) % g.n;
+    move.marks.push({ seat: by, kind });
+  });
+  return move;
+}
+
+function playCard(g, seat, id) {
   if (g.phase !== 'play') throw new Error('not playing');
   if (g.turn !== seat) throw new Error('not your turn');
   const hand = g.hands[seat];
   const i = hand.findIndex(c => c.id === id);
   if (i < 0) throw new Error('card not in hand');
   const card = hand.splice(i, 1)[0];
+  g.hold[seat] = null; // too late to declare
+  g.untouched = false;
   const team = seat % 2;
   const before = g.table.slice();
   const events = [];
@@ -184,4 +203,4 @@ function botPick(g, seat) {
   return best.id;
 }
 
-module.exports = { RANKS, newGame, startRound, play, captures, botPick, dealTable, newDeck, settleAnnouncements };
+module.exports = { RANKS, newGame, startRound, play, captures, botPick, declare, holding, newDeck, settleAnnouncements };

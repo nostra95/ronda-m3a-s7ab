@@ -3,7 +3,7 @@ const G = require('./game');
 const c = (r, s = 'oros') => ({ id: s + r, s, r });
 function setup(n, table, hands, extra = {}) {
   const g = G.newGame(n);
-  return Object.assign(g, { table, hands, turn: 0, scores: [0, 0], piles: [0, 0], last: null, steal: null, ann: Array(n).fill(null) }, extra);
+  return Object.assign(g, { table, hands, turn: 0, scores: [0, 0], piles: [0, 0], last: null, steal: null, ann: Array(n).fill(null), hold: Array(n).fill(null) }, extra);
 }
 const pts = g => g.move.events.map(e => [e.label, e.pts]);
 
@@ -48,11 +48,28 @@ assert.deepEqual(settle(2, [R(7), R(7)]), [1, 1]);
 // illegal moves
 g = setup(2, [], [[c(5)], [c(6)]]);
 assert.throws(() => G.play(g, 1, 'oros6')); assert.throws(() => G.play(g, 0, 'oros6'));
-// opening table
-for (let i = 0; i < 5000; i++) {
-  const d = G.newDeck(), t = G.dealTable(d), p = t.map(x => G.RANKS.indexOf(x.r)).sort((a, b) => a - b);
-  assert.equal(new Set(p).size, 4); assert.notEqual(p[3] - p[0], 3); assert.equal(d.length, 36);
+// four cards each on an empty table; four players get 4 + 4 + 2
+for (const [n, want] of [[2, [4, 4, 4, 4, 4]], [4, [4, 4, 2]]]) {
+  const g = G.newGame(n, 1e6), got = [g.hands[0].length]; assert.equal(g.table.length, 0);
+  while (g.phase === 'play') { const d = g.deal; G.play(g, g.turn, G.botPick(g, g.turn)); if (g.deal !== d) { assert(g.hands.every(h => h.length === g.hands[0].length)); got.push(g.hands[0].length); } }
+  assert.deepEqual(got, want);
 }
+// what may be declared
+assert.equal(G.holding([c(1), c(2), c(3), c(4)]), null);
+assert.deepEqual(G.holding([c(1), c(1, 'copas'), c(7), c(7, 'copas')]), { ronda: 7 });
+assert.deepEqual(G.holding([c(12), c(5), c(5, 'copas'), c(5, 'bastos')]), { ronda: 5, tringa: 5 });
+// it counts only when declared, before the first card, and never more than what is held
+const deal = say => {
+  const g = setup(2, [c(12)], [[c(5), c(5, 'copas')], [c(1), c(3)]], { deck: [], lastCap: 0 }); g.hold = g.hands.map(G.holding);
+  say(g); G.play(g, 0, 'oros5'); assert.throws(() => G.declare(g, 0, 'ronda')); G.play(g, 1, 'oros1'); G.play(g, 0, 'copas5'); G.play(g, 1, 'oros3'); return g;
+};
+assert.deepEqual(deal(() => {}).scores, [0, 0]);
+assert.deepEqual(deal(g => G.declare(g, 0, 'ronda')).scores, [1, 0]);
+deal(g => { assert.throws(() => G.declare(g, 0, 'tringa')); assert.throws(() => G.declare(g, 1, 'ronda')); assert.throws(() => G.declare(g, 0, 'constructor')); });
+// the messages at 20 and at 21 or more, once each
+const at = (score, target = 41) => { const g = setup(2, [], [[c(5), c(1)], [c(5, 'copas'), c(3)]], { scores: [0, score], target }); G.play(g, 0, 'oros5'); G.play(g, 1, 'copas5'); return g.move.marks; };
+assert.deepEqual(at(18), [{ seat: 1, kind: 'sghira' }]); assert.deepEqual(at(19), [{ seat: 1, kind: 'kbira' }]);
+assert.deepEqual(at(20), [{ seat: 1, kind: 'kbira' }]); assert.deepEqual(at(10), []); assert.deepEqual(at(19, 21), [{ seat: 1, kind: 'kbira' }]);
 // full games: 40 cards always accounted for, always a winner
 let rounds = 0;
 for (let i = 0; i < 2000; i++) {
@@ -61,10 +78,28 @@ for (let i = 0; i < 2000; i++) {
   while (g.phase !== 'over') {
     assert(++steps < 5000);
     if (g.phase === 'roundEnd') { rounds++; assert.equal(g.piles[0] + g.piles[1], 40); G.startRound(g); continue; }
+    const h = g.hold[g.turn]; if (h && steps % 3) G.declare(g, g.turn, h.tringa ? 'tringa' : 'ronda');
     assert.equal(new Set(g.table.map(x => x.r)).size, g.table.length);
     G.play(g, g.turn, G.botPick(g, g.turn));
     if (g.phase === 'play') assert.equal(g.deck.length + g.table.length + g.piles[0] + g.piles[1] + g.hands.flat().length, 40);
   }
-  assert(g.scores[g.winner] >= g.target);
+  assert(g.scores[g.winner] >= g.target); assert(g.told[g.winner].kbira);
 }
 console.log(`ok: rules + 2000 full games, ${rounds} complete rounds`);
+
+// Google sign-in: only a fresh proof, signed by Google, made for this site, with a confirmed address
+{
+  const A = require('./auth'), { generateKeyPairSync, sign } = require('crypto');
+  const pair = () => generateKeyPairSync('rsa', { modulusLength: 2048 }), k = pair(), other = pair(), now = 1e9;
+  const keys = [{ ...k.publicKey.export({ format: 'jwk' }), kid: 'a' }], b = o => Buffer.from(JSON.stringify(o)).toString('base64url');
+  const make = (more = {}, by = k, head = {}) => { const s = b({ alg: 'RS256', kid: 'a', ...head }) + '.' + b({ aud: 'me', iss: 'https://accounts.google.com', exp: now + 60, iat: now, email_verified: true, sub: '1', ...more }); return s + '.' + sign('RSA-SHA256', Buffer.from(s), by.privateKey).toString('base64url'); };
+  const ok = (...a) => !!A.check(make(...a), 'me', keys, now);
+  assert(ok());
+  for (const bad of [{ aud: 'x' }, { iss: 'x' }, { exp: now - 1 }, { email_verified: false }, { sub: undefined }]) assert(!ok(bad));
+  assert(!ok({}, other)); assert(!ok({}, k, { kid: 'z' })); assert(!ok({}, k, { alg: 'none' }));
+  for (const junk of ['', 'a.b.c', null, {}]) assert(!A.check(junk, 'me', keys, now));
+  assert(!A.check(make({ aud: '' }), '', keys, now));
+  const s = A.session('1'); assert(A.who(s)); assert.equal(A.who(s), A.who(A.session('1'))); assert.notEqual(A.who(s), A.who(A.session('2')));
+  assert.equal(A.who(s.slice(0, -2) + 'xx'), null); assert.equal(A.who(b({ id: 'x', exp: 9e15 }) + '.x'), null); assert.equal(A.who(A.session('1', 0)), null); assert.equal(A.who(), null);
+  console.log('ok: sign-in');
+}

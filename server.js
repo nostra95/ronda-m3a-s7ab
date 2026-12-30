@@ -1,9 +1,11 @@
 // Ronda server: rooms, private hands, live updates (SSE). No dependencies.
 const http = require('http'), fs = require('fs'), os = require('os'), path = require('path');
 const { randomInt, randomBytes, createHash } = require('crypto');
-const G = require('./game');
+const G = require('./game'), A = require('./auth');
 
 const PORT = process.env.PORT || 3000;
+// The Google client ID is public (every visitor's browser sees it). Empty: players only choose a name and a picture.
+const GID = process.env.GOOGLE_CLIENT_ID || '';
 const PAGE = path.join(__dirname, 'public', 'index.html');
 const ART = Object.fromEntries([['/cards.webp', 'image/webp'], ['/home.svg', 'image/svg+xml']].map(([p, type]) => {
   const body = fs.readFileSync(path.join(__dirname, 'public', p));
@@ -31,7 +33,17 @@ function makeRoom(size, target) {
   rooms.set(code, room);
   return room;
 }
-const human = b => ({ name: cleanName(b.name), av: Number.isInteger(b.av) && b.av >= 0 && b.av < 8 ? b.av : 0, token: randomBytes(18).toString('base64url'), streams: new Set(), bot: false });
+const pics = new Map(); // small photos of the players seated now
+function takePic(s) {
+  if (typeof s !== 'string' || s.length > 18000 || !/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(s)) return null;
+  const body = Buffer.from(s.slice(23), 'base64');
+  if (body[0] !== 0xff || body[1] !== 0xd8 || body[2] !== 0xff) return null;
+  const id = randomBytes(12).toString('hex');
+  pics.set(id, body);
+  return id;
+}
+const signedIn = b => { if (GID && !A.who(b.session)) throw fail('دخل بالجيميل ديالك هو اللول', 401); };
+const human = b => ({ pic: takePic(b.pic), name: cleanName(b.name), av: Number.isInteger(b.av) && b.av >= 0 && b.av < 8 ? b.av : 0, token: randomBytes(18).toString('base64url'), streams: new Set(), bot: false });
 const bot = i => ({ name: BOTS[i % BOTS.length][0], av: BOTS[i % BOTS.length][1], bot: true, streams: new Set() });
 const online = p => p.bot || p.streams.size > 0;
 const anyOnline = r => r.seats.some(p => p && !p.bot && p.streams.size);
@@ -41,10 +53,10 @@ function view(room, seat) {
   const v = {
     code: room.code, size: room.size, target: room.target, you: seat, host: room.host, phase: g ? g.phase : 'lobby',
     players: room.seats.map((p, i) => p && {
-      vid: p.vid || null, mic: !!p.mic, name: p.name, av: p.av, bot: p.bot, online: online(p), count: g ? g.hands[i].length : 0, ann: g?.ann[i]?.type || null }),
+      vid: p.vid || null, mic: !!p.mic, name: p.name, av: p.av, pic: p.pic || null, bot: p.bot, online: online(p), count: g ? g.hands[i].length : 0, ann: g?.ann[i]?.type || null }),
   };
   if (g) Object.assign(v, {
-    hand: g.hands[seat], table: g.table, deck: g.deck.length, turn: g.turn, dealer: g.dealer, scores: g.scores,
+    can: g.hold[seat], deal: g.deal, hand: g.hands[seat], table: g.table, deck: g.deck.length, turn: g.turn, dealer: g.dealer, scores: g.scores,
     piles: g.piles, move: g.move, summary: g.summary, winner: g.winner, round: g.round,
     left: room.deadline ? Math.max(0, room.deadline - Date.now()) : null,
   });
@@ -53,19 +65,33 @@ function view(room, seat) {
 const send = (p, type, data) => { for (const s of p.streams) s.write(`event: ${type}\ndata: ${JSON.stringify(data)}\n\n`); };
 const push = room => room.seats.forEach((p, i) => p && !p.bot && send(p, 'state', view(room, i)));
 
+function botDeclare(g, seat) {
+  const h = g.phase === 'play' && g.hold[seat];
+  if (h) G.declare(g, seat, h.tringa ? 'tringa' : 'ronda');
+  return !!h;
+}
+
 function schedule(room) {
   clearTimeout(room.timer);
   room.deadline = null;
   const g = room.game;
   if (!g || g.phase === 'over' || !anyOnline(room)) return;
+  if (room.deal !== g.deal || room.dealt !== g) { // bots declare once the cards have landed
+    room.deal = g.deal; room.dealt = g;
+    const deal = g.deal;
+    setTimeout(() => {
+      if (room.game !== g || g.deal !== deal || !rooms.has(room.code)) return;
+      if (room.seats.map((p, i) => p?.bot && botDeclare(g, i)).some(Boolean)) push(room);
+    }, 2200);
+  }
   let ms, act;
   if (g.phase === 'roundEnd') { ms = 15000; act = () => G.startRound(g); }
   else {
     const p = room.seats[g.turn];
     const busy = g.move && (g.move.taken.length || g.move.stole);
-    ms = p.bot ? (busy ? 2700 : 1500) : online(p) ? 45000 : 12000;
+    ms = p.bot ? (busy ? 2100 : 1150) + (g.untouched ? 1600 : 0) + (g.move?.marks.length ? 1500 : 0) : online(p) ? 45000 : 12000;
     if (!p.bot) room.deadline = Date.now() + ms;
-    act = () => G.play(g, g.turn, G.botPick(g, g.turn));
+    act = () => { if (room.seats[g.turn].bot) botDeclare(g, g.turn); G.play(g, g.turn, G.botPick(g, g.turn)); };
   }
   room.timer = setTimeout(() => { act(); schedule(room); push(room); }, ms);
 }
@@ -78,6 +104,7 @@ function begin(room) {
 
 function leave(room, seat) {
   for (const s of room.seats[seat].streams) s.end();
+  pics.delete(room.seats[seat].pic);
   room.seats[seat] = room.game ? bot(seat) : null;
   const next = room.seats.findIndex(p => p && !p.bot);
   if (next < 0) { clearTimeout(room.timer); rooms.delete(room.code); return; }
@@ -94,7 +121,14 @@ const find = b => {
 };
 
 const api = {
+  async google(b) {
+    if (!GID) throw fail('?');
+    const c = await A.google(b.credential, GID);
+    if (!c) throw fail('گوگل ما أكدش هاد الجيميل، عاود', 401);
+    return { session: A.session(c.sub), name: cleanName(c.given_name || c.name), picture: typeof c.picture === 'string' ? c.picture : null };
+  },
   create(b) {
+    signedIn(b);
     const room = makeRoom(b.size === 4 ? 4 : 2, b.target === 21 ? 21 : 41);
     const p = human(b);
     room.seats[0] = p; room.host = 0;
@@ -107,6 +141,7 @@ const api = {
     if (room.game) throw fail('الطرح بدا ديجا');
     const free = room.seats.indexOf(null);
     if (free < 0) throw fail('الطابلة عامرة');
+    signedIn(b);
     const p = human(b);
     room.seats[free] = p;
     push(room);
@@ -129,6 +164,10 @@ const api = {
       case 'play': if (!g) throw fail('مازال ما بدا'); 
         try { G.play(g, seat, b.card); } catch { throw fail('ماشي نوبتك'); }
         schedule(room); break;
+      case 'say':
+        if (!g) throw fail('مازال ما بدا');
+        try { G.declare(g, seat, b.what); } catch { throw fail('فات الوقت ديال التعلان'); }
+        break;
       case 'next': if (g?.phase === 'roundEnd') { G.startRound(g); schedule(room); } break;
       case 'again': if (g?.phase === 'over' && isHost) { room.game = G.newGame(room.size, room.target); schedule(room); } break;
       case 'emote': {
@@ -172,14 +211,20 @@ const server = http.createServer(async (req, res) => {
     const url = new URL(req.url, 'http://x');
     const name = url.pathname.startsWith('/api/') ? url.pathname.slice(5) : null;
     if (req.method === 'GET' && url.pathname === '/') {
-      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache', 'referrer-policy': 'no-referrer' });
-      return res.end(fs.readFileSync(PAGE));
+      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache', 'referrer-policy': 'strict-origin-when-cross-origin' });
+      return res.end(fs.readFileSync(PAGE, 'utf8').replace('__GOOGLE_CLIENT_ID__', () => GID.replace(/[^\w.-]/g, '')));
     }
     if (req.method === 'GET' && Object.hasOwn(ART, url.pathname)) {
       const a = ART[url.pathname], head = { 'content-type': a.type, 'cache-control': 'public, max-age=3600', etag: a.tag };
       if (req.headers['if-none-match'] === a.tag) { res.writeHead(304, head); return res.end(); }
       res.writeHead(200, head);
       return res.end(a.body);
+    }
+    if (req.method === 'GET' && name?.startsWith('pic/')) {
+      const body = pics.get(name.slice(4));
+      if (!body) return json(404, { error: 'not found' });
+      res.writeHead(200, { 'content-type': 'image/jpeg', 'x-content-type-options': 'nosniff', 'cache-control': 'private, max-age=86400, immutable' });
+      return res.end(body);
     }
     if (req.method === 'GET' && url.pathname.startsWith('/sounds/')) {
       let parts = []; try { parts = decodeURIComponent(url.pathname).split('/').slice(2); } catch {}
@@ -208,7 +253,7 @@ const server = http.createServer(async (req, res) => {
       });
       return;
     }
-    if (req.method === 'POST' && name && Object.hasOwn(api, name)) return json(200, api[name](await readBody(req)));
+    if (req.method === 'POST' && name && Object.hasOwn(api, name)) return json(200, await api[name](await readBody(req)));
     json(404, { error: 'not found' });
   } catch (e) {
     if (!e.code || typeof e.code !== 'number') console.error(e);
@@ -217,7 +262,7 @@ const server = http.createServer(async (req, res) => {
 });
 
 setInterval(() => {
-  for (const [code, r] of rooms) if (!anyOnline(r) && Date.now() - r.touched > 30 * 60e3) { clearTimeout(r.timer); rooms.delete(code); }
+  for (const [code, r] of rooms) if (!anyOnline(r) && Date.now() - r.touched > 30 * 60e3) { clearTimeout(r.timer); r.seats.forEach(p => p && pics.delete(p.pic)); rooms.delete(code); }
 }, 60e3).unref();
 
 server.listen(PORT, () => {
