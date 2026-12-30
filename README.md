@@ -27,6 +27,8 @@ L'la3eb kaykteb smito w Gmail dyalo, kaywslo code dyal 6 ar9am, w kayktbo f l'je
 - `MAIL_URL`: l'adresse dyal `mail.gs` mn b3d ma deployitih. Khelliha serriya. Blaha, l'la3eb kaykhtar ghir smiya w teswira.
 - L'Gmail ma kaytsejjelch, w smiya w teswira kaynin f téléphone dyal l'la3eb.
 - `mail.gs` kaykhebbi l'matchs, l'points w akhir 10 (b ramz, machi b l'Gmail). Ila tbeddel: Déployer > Gérer les déploiements > crayon > Nouvelle version. **L'adresse khassha tb9a hiya hiya**, 7it l'comptes mrboutin biha.
+- Li qelleb b smiya kaychouf ghir smiya, avatar w niveau. L'da3wa katwsel ghir l li fate7 l'site.
+- Styles dyal tabla: `STYLES` w `.t1`, `.t2` f `public/index.html`.
 - Points: rbe7 dde nnas 20 (10 f tar7 21), dde l'bot 5, lkhsara 0. Li khrej mn nness l'match kay7esbo lih khsara. Les niveaux: 0, 100, 300, 700, 1500, 3000, 6000 (`LEVELS` f `public/index.html`).
 
 ## Les fichiers
@@ -35,6 +37,7 @@ L'la3eb kaykteb smito w Gmail dyalo, kaywslo code dyal 6 ar9am, w kayktbo f l'je
 - `auth.js`: l'code dyal t2kid
 - `mail.gs`: kaysift l'code b Gmail w kaykhebbi les résultats
 - `stats.js`: les résultats w l'points
+- `social.js`: shab, talabat w l'9elleb b smiya (l'Gmail ma kaybanch l 7ed)
 - `server.js`: les parties w l'online
 - `public/index.html`: l'interface
 - `public/cards.webp`: 40 carta f tswira wa7da (10 f str: 1-7, 10, 11, 12; 3sa, sif, dhab, kass)

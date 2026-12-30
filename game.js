@@ -14,7 +14,8 @@ function newDeck() {
 }
 
 function newGame(n, target = 41) {
-  const g = { n, target, scores: [0, 0], dealer: randomInt(n), moveId: 0, deal: 0, round: 0, told: [{}, {}] };
+  const g = { n, target, scores: [0, 0], dealer: randomInt(n), moveId: 0, deal: 0, round: 0, told: [{}, {}],
+    tally: Array.from({ length: n }, () => ({ derba: 0, taken: 0, rje3: 0, missa: 0, ronda: 0, tringa: 0 })) };
   startRound(g);
   return g;
 }
@@ -58,6 +59,7 @@ function declare(g, seat, type) {
   if (g.phase !== 'play' || !h || !['ronda', 'tringa'].includes(type) || !h[type]) throw new Error('nothing to declare');
   g.ann[seat] = { type, r: h[type] };
   g.hold[seat] = null;
+  g.tally[seat][type]++;
 }
 
 function add(g, team, pts, label, events) {
@@ -144,6 +146,11 @@ function playCard(g, seat, id) {
   if ((taken.length || stole) && !g.table.length && !finalCard) add(g, team, 1, 'Missa', events);
   if (g.steal && (taken.length || stole)) g.steal.pts = events.reduce((n, e) => n + e.pts, 0);
 
+  const mine = g.tally[seat], hit = events.some(e => e.label === 'Derba'); // who hit whom: always the player just before
+  if (hit) mine.derba++;
+  if (stole) mine.rje3++;
+  if (hit || stole) g.tally[(seat - 1 + g.n) % g.n].taken++;
+  if (events.some(e => e.label === 'Missa')) mine.missa++;
   g.move = { id: ++g.moveId, seat, card, before, taken: taken.map(c => c.id), stole, undone, events, shown: [], luck: randomInt(1e6) };
   g.turn = (seat + 1) % g.n;
   if (checkWin(g)) return g.move;

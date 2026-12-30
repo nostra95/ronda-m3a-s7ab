@@ -1,10 +1,10 @@
 // Ronda server: rooms, private hands, live updates (SSE). No dependencies.
 const http = require('http'), fs = require('fs'), os = require('os'), path = require('path');
 const { randomInt, randomBytes, createHash } = require('crypto');
-const G = require('./game'), A = require('./auth'), { makeStats, points } = require('./stats');
+const G = require('./game'), A = require('./auth'), { makeStats, points, send: store } = require('./stats'), { makeSocial } = require('./social');
 
 const PORT = process.env.PORT || 3000;
-const codes = A.makeCodes(), stats = makeStats();
+const codes = A.makeCodes(), stats = makeStats(), social = makeSocial({ call: store });
 const TURN = 30000;
 const PAGE = path.join(__dirname, 'public', 'index.html');
 const ART = Object.fromEntries([['/cards.webp', 'image/webp'], ['/home.svg', 'image/svg+xml']].map(([p, type]) => {
@@ -25,11 +25,13 @@ const lan = () => Object.values(os.networkInterfaces()).flat()
 const fail = (msg, code = 400) => Object.assign(new Error(msg), { code });
 const cleanName = s => String(s ?? '').replace(/[\u0000-\u001f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, '').trim().slice(0, 14) || 'لاعب';
 
-function makeRoom(size, target) {
+const STYLES = 3;
+const styleOf = n => Number.isInteger(n) && n >= 0 && n < STYLES ? n : 0;
+function makeRoom(size, target, style) {
   if (rooms.size >= 2000) throw fail('السيرفر عامر، عاود من بعد', 503);
   let code;
   do code = Array.from({ length: 5 }, () => LETTERS[randomInt(LETTERS.length)]).join(''); while (rooms.has(code));
-  const room = { code, size, target, seats: Array(size).fill(null), host: null, game: null, timer: null, touched: Date.now(), deadline: null };
+  const room = { code, size, target, style: styleOf(style), seats: Array(size).fill(null), host: null, game: null, timer: null, touched: Date.now(), deadline: null };
   rooms.set(code, room);
   return room;
 }
@@ -51,13 +53,13 @@ const anyOnline = r => r.seats.some(p => p && !p.bot && p.streams.size);
 function view(room, seat) {
   const g = room.game;
   const v = {
-    code: room.code, size: room.size, target: room.target, you: seat, host: room.host, phase: g ? g.phase : 'lobby',
+    code: room.code, size: room.size, target: room.target, style: room.style, you: seat, host: room.host, phase: g ? g.phase : 'lobby',
     players: room.seats.map((p, i) => p && {
       vid: p.vid || null, mic: !!p.mic, name: p.name, av: p.av, pic: p.pic || null, pts: p.pts ?? null, bot: p.bot, online: online(p), count: g ? g.hands[i].length : 0, ann: g?.ann[i]?.type || null }),
   };
   if (g) Object.assign(v, {
     can: g.hold[seat], deal: g.deal, hand: g.hands[seat], table: g.table, deck: g.deck.length, turn: g.turn, dealer: g.dealer, scores: g.scores,
-    piles: g.piles, move: g.move, summary: g.summary, winner: g.winner, round: g.round,
+    piles: g.piles, move: g.move, summary: g.summary, winner: g.winner, round: g.round, tally: g.phase === 'over' ? g.tally : null,
     left: room.deadline ? Math.max(0, room.deadline - Date.now()) : null,
   });
   return v;
@@ -92,7 +94,7 @@ function record(room, seat, won, quit) {
   const foes = r.filter((_, i) => i % 2 !== t), gain = points(won, foes.some(f => f.id && f.id !== p.id), room.target);
   const match = [room.key, Math.floor(Date.now() / 1000), won ? 1 : 0, room.game.scores[t], room.game.scores[1 - t], foes.map(f => f.name).join('، '), room.size === 4 ? r[(seat + 2) % 4].name : '', gain];
   stats.add(p.id, match).then(s => {
-    p.pts = s.pts;
+    p.pts = s.pts; social.up().then(() => social.touch(p.id, { p: s.pts })).catch(() => {});
     if (!quit) { send(p, 'stats', { gain, pts: s.pts }); if (rooms.has(room.code)) push(room); }
   }).catch(e => console.error('result lost:', e.message));
 }
@@ -112,7 +114,7 @@ function schedule(room) {
     }, 2200);
   }
   let ms, act;
-  if (g.phase === 'roundEnd') { ms = 15000; act = () => G.startRound(g); }
+  if (g.phase === 'roundEnd') { ms = 5200 + showing(g); act = () => G.startRound(g); }
   else {
     const p = room.seats[g.turn];
     ms = (p.bot ? 1150 : TURN) + showing(g);
@@ -144,6 +146,25 @@ function leave(room, seat) {
   push(room);
 }
 
+// ---- People with the site open, their friends, and invitations to play
+const people = new Map(), tickets = new Map(), invites = new Map(); // people: id -> { name, av, pic, streams }
+const here = id => people.get(id)?.streams.size > 0;
+const playing = id => [...rooms.values()].some(r => r.game && r.game.phase !== 'over' && r.seats.some(p => p?.id === id && p.streams.size));
+const tellMe = (id, type, data = {}) => { const p = people.get(id); if (p) send(p, type, data); };
+const card = (me, id) => { const u = social.users.get(id), p = people.get(id); return { id, name: u.n, av: u.av, pts: u.p, pic: here(id) ? p.pic : null, on: here(id), busy: here(id) && playing(id), rel: social.rel(me, id) }; };
+const known = l => l.filter(i => social.users.has(i));
+const tellFriends = id => { for (const f of social.users.get(id)?.f || []) if (here(f)) tellMe(f, 'friends'); };
+function openTable(a, b, style) { // both players seated and the game begun
+  const room = makeRoom(2, 41, style);
+  room.seats = [a, b].map(id => {
+    const w = people.get(id), p = { ...human({ name: w.name, av: w.av }), id };
+    if (w.pic) { p.pic = randomBytes(12).toString('hex'); pics.set(p.pic, pics.get(w.pic)); }
+    return p;
+  });
+  room.host = 0; newGame(room); room.seats.forEach(p => meet(p, room));
+  [a, b].forEach((id, i) => tellMe(id, 'go', { room: room.code, token: room.seats[i].token }));
+}
+
 const find = b => {
   const room = rooms.get(String(b.room ?? '').toUpperCase());
   if (!room) throw fail('هاد الكود ما كاينش', 404);
@@ -161,6 +182,58 @@ const api = {
     if (!A.on) throw fail('?');
     return { session: codes.confirm(b.email, b.code) };
   },
+  async hello(b) {
+    const id = A.on && A.who(b.session);
+    if (!id) throw fail('أكد الجيميل ديالك هو اللول', 401);
+    const p = people.get(id) || { streams: new Set(), pic: null };
+    p.name = cleanName(b.name); p.av = human({ av: b.av }).av;
+    pics.delete(p.pic); p.pic = takePic(b.pic); people.set(id, p);
+    await social.up();
+    social.touch(id, { n: p.name, av: p.av });
+    stats.get(id).then(s => social.touch(id, { p: s.pts })).catch(() => {});
+    const t = randomBytes(18).toString('base64url');
+    for (const [k, v] of tickets) if (v.exp < Date.now()) tickets.delete(k);
+    tickets.set(t, { id, exp: Date.now() + 864e5 });
+    return { ticket: t, asks: social.users.get(id).rq.length };
+  },
+  async friends(b) {
+    const me = A.on && A.who(b.session), id = String(b.id ?? '');
+    if (!me) throw fail('أكد الجيميل ديالك هو اللول', 401);
+    await social.up();
+    if (!social.users.has(me)) throw fail('حل الصفحة من جديد');
+    switch (b.op) {
+      case 'list': { const u = social.users.get(me); return { friends: known(u.f).map(i => card(me, i)).sort((x, y) => y.on - x.on), asks: known(u.rq).map(i => card(me, i)) }; }
+      case 'search': return { found: social.search(me, String(b.q ?? '').slice(0, 20)).map(i => card(me, i)) };
+      case 'add': { const now = social.ask(me, id); tellMe(id, 'friends', { name: people.get(me)?.name, now }); return { now }; }
+      case 'accept': social.accept(me, id); tellMe(id, 'friends', { name: people.get(me)?.name, now: true }); return {};
+      case 'refuse': social.refuse(me, id); return {};
+      case 'remove': social.remove(me, id); tellMe(id, 'friends'); return {};
+      case 'invite': {
+        const p = people.get(me);
+        if (social.users.has(id) && social.rel(me, id) !== 'friend' || !social.users.has(id)) throw fail('خاصكم تكونو صحاب هو اللول');
+        if (!here(me)) throw fail('حل الصفحة من جديد');
+        if (!here(id)) throw fail('صاحبك ماشي هنا دابا');
+        if (playing(id)) throw fail('صاحبك كيلعب دابا');
+        if (Date.now() - (p.invited || 0) < 3000) throw fail('زرب شوية بلا ما تعاود');
+        p.invited = Date.now();
+        for (const [k, v] of invites) if (v.exp < Date.now() || (v.from === me && v.to === id)) invites.delete(k);
+        const k = randomBytes(9).toString('base64url');
+        invites.set(k, { from: me, to: id, style: styleOf(b.style), exp: Date.now() + 60e3 });
+        tellMe(id, 'invite', { k, name: p.name, av: p.av, pic: p.pic, pts: social.users.get(me).p });
+        return {};
+      }
+      case 'answer': {
+        const v = invites.get(b.k); invites.delete(b.k);
+        if (!v || v.to !== me || v.exp < Date.now()) throw fail('هاد الدعوة فات وقتها');
+        if (!b.ok) { tellMe(v.from, 'no', { name: people.get(me)?.name }); return {}; }
+        if (!here(v.from) || !here(me)) throw fail('صاحبك خرج');
+        if (playing(v.from)) throw fail('صاحبك بدا طرح آخر');
+        openTable(v.from, me, v.style);
+        return {};
+      }
+      default: throw fail('?');
+    }
+  },
   async profile(b) { // mine, or the one of somebody at my table
     if (!A.on) throw fail('?');
     let id = A.who(b.session), who = {};
@@ -168,13 +241,17 @@ const api = {
       const { room, seat } = find(b), p = seat >= 0 && Number.isInteger(b.seat) && room.seats[b.seat];
       if (!p || !p.id) throw fail('هاد اللاعب ما عندوش كونط');
       id = p.id; who = { name: p.name, av: p.av, pic: p.pic };
+    } else if (id && b.id) {
+      await social.up(); const u = social.users.get(String(b.id));
+      if (!u) throw fail('هاد اللاعب ما كاينش', 404);
+      id = String(b.id); who = { name: u.n, av: u.av };
     } else if (!id) throw fail('أكد الجيميل ديالك هو اللول', 401);
     try { const { w, l, pts, last } = await stats.get(id); return { ...who, w, l, pts, last }; }
     catch (e) { console.error('stats:', e.message); throw fail('النتائج ما متوفراش دابا، عاود من بعد', 502); }
   },
   create(b) {
     signedIn(b);
-    const room = makeRoom(b.size === 4 ? 4 : 2, b.target === 21 ? 21 : 41);
+    const room = makeRoom(b.size === 4 ? 4 : 2, b.target === 21 ? 21 : 41, b.style);
     const p = human(b);
     room.seats[0] = p; room.host = 0; meet(p, room);
     if (b.solo) begin(room);
@@ -213,6 +290,7 @@ const api = {
         if (!g) throw fail('مازال ما بدا');
         try { G.declare(g, seat, b.what); } catch { throw fail('فات الوقت ديال التعلان'); }
         break;
+      case 'style': if (!isHost) throw fail('غير مول الطابلة'); room.style = styleOf(b.style); break;
       case 'next': if (g?.phase === 'roundEnd') { G.startRound(g); schedule(room); } break;
       case 'again': if (g?.phase === 'over' && isHost) { newGame(room); schedule(room); } break;
       case 'emote': {
@@ -278,6 +356,17 @@ const server = http.createServer(async (req, res) => {
       return res.end(fs.readFileSync(path.join(SOUNDS, ...parts)));
     }
     if (req.method === 'GET' && name === 'info') return json(200, { sounds: Object.fromEntries(KINDS.map(k => [k, listSounds(k).map(f => `/sounds/${k}/${encodeURIComponent(f)}`)])), lan: process.env.PORT ? null : lan() && `http://${lan()}:${PORT}` });
+    if (req.method === 'GET' && name === 'me') {
+      const t = tickets.get(url.searchParams.get('t')), p = t && t.exp > Date.now() && people.get(t.id);
+      if (!p) return json(403, { error: 'no' });
+      res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-cache, no-transform', 'x-accel-buffering': 'no' });
+      const was = here(t.id);
+      p.streams.add(res); res.write(': hi\n\n');
+      if (!was) tellFriends(t.id);
+      const beat = setInterval(() => res.write(': hi\n\n'), 15000);
+      res.on('close', () => { clearInterval(beat); p.streams.delete(res); if (!p.streams.size) tellFriends(t.id); });
+      return;
+    }
     if (req.method === 'GET' && name === 'events') {
       const { room, seat } = find({ room: url.searchParams.get('room'), token: url.searchParams.get('token') });
       if (seat < 0) return json(403, { error: 'no' });
@@ -308,7 +397,9 @@ const server = http.createServer(async (req, res) => {
 
 setInterval(() => {
   for (const [code, r] of rooms) if (!anyOnline(r) && Date.now() - r.touched > 30 * 60e3) { clearTimeout(r.timer); r.seats.forEach(p => p && pics.delete(p.pic)); rooms.delete(code); }
+  for (const [id, p] of people) if (!p.streams.size && (p.gone = (p.gone || 0) + 1) > 5) { pics.delete(p.pic); people.delete(id); } else if (p.streams.size) p.gone = 0;
 }, 60e3).unref();
+process.on('SIGTERM', () => { setTimeout(() => process.exit(), 15000).unref(); social.idle().finally(() => process.exit()); }); // finish writing first
 
 server.listen(PORT, () => {
   console.log(`Ronda: http://localhost:${PORT}`);

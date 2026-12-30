@@ -5,7 +5,7 @@
 // Keep that address private: it goes in MAIL_URL on Render.
 function doPost(e) {
   var b = JSON.parse(e.postData.contents);
-  if (b.op) return json(b.op === 'add' ? add(b) : read(b.id));
+  if (b.op) return json({ add: add, get: function () { return read(b.id); }, all: all, save: save }[b.op](b));
   if (!/^[A-Za-z0-9._+-]{1,64}@(gmail|googlemail)\.com$/i.test(b.to) || !/^\d{6}$/.test(b.code)) return ContentService.createTextOutput('no');
   MailApp.sendEmail({
     to: b.to,
@@ -20,6 +20,17 @@ function read(id) {
   if (!/^[0-9a-f]{20}$/.test(id)) throw new Error('id');
   var s = PropertiesService.getScriptProperties().getProperty(id);
   return s ? JSON.parse(s) : { w: 0, l: 0, pts: 0, last: [] };
+}
+// Everything kept under a prefix, and a general way to write, so that new features need no new version of this script.
+function all(b) {
+  var p = PropertiesService.getScriptProperties().getProperties(), o = {};
+  for (var k in p) if (k.indexOf(b.prefix) === 0) o[k] = p[k];
+  return o;
+}
+function save(b) {
+  for (var k in b.items) if (!/^[a-z]:[0-9a-z]{1,40}$/.test(k) || String(b.items[k]).length > 8500) throw new Error('item');
+  PropertiesService.getScriptProperties().setProperties(b.items);
+  return 'ok';
 }
 function add(b) {
   var lock = LockService.getScriptLock();

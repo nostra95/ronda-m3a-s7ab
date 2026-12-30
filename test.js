@@ -66,6 +66,9 @@ const deal = say => {
 assert.deepEqual(deal(() => {}).scores, [0, 0]);
 assert.deepEqual(deal(g => G.declare(g, 0, 'ronda')).scores, [1, 0]);
 deal(g => { assert.throws(() => G.declare(g, 0, 'tringa')); assert.throws(() => G.declare(g, 1, 'ronda')); assert.throws(() => G.declare(g, 0, 'constructor')); });
+// who hit whom, for the last report
+{ const g = setup(2, [c(6), c(12)], [[c(5), c(5, 'bastos'), c(1)], [c(5, 'copas'), c(3), c(2)]]); G.play(g, 0, 'oros5'); G.play(g, 1, 'copas5'); G.play(g, 0, 'bastos5');
+  assert.deepEqual(g.tally.map(t => [t.derba, t.rje3, t.taken]), [[0, 1, 1], [1, 0, 1]]); }
 // the messages at 20 and at 21 or more, once each
 const at = (score, target = 41) => { const g = setup(2, [], [[c(5), c(1)], [c(5, 'copas'), c(3)]], { scores: [0, score], target }); G.play(g, 0, 'oros5'); G.play(g, 1, 'copas5'); return g.move.marks; };
 assert.deepEqual(at(18), [{ seat: 1, kind: 'sghira' }]); assert.deepEqual(at(19), [{ seat: 1, kind: 'kbira' }]);
@@ -109,7 +112,7 @@ console.log(`ok: rules + 2000 full games, ${rounds} complete rounds`);
   assert.equal(A.who(s.slice(0, -2) + '..'), null); assert.equal(A.who('e30.x'), null); assert.equal(A.who(A.session('1', 0)), null); assert.equal(A.who(), null);
   // results: kept by mail.gs, run here with stand-ins for Google's services
   const vm = require('vm'), props = {}, { makeStats, points } = require('./stats');
-  const gs = vm.createContext({ ContentService: { createTextOutput: t => t }, MailApp: { sendEmail: m => box.push(m) }, LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) }, PropertiesService: { getScriptProperties: () => ({ getProperty: k => props[k] ?? null, setProperty: (k, v) => props[k] = v }) } });
+  const gs = vm.createContext({ ContentService: { createTextOutput: t => t }, MailApp: { sendEmail: m => box.push(m) }, LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) }, PropertiesService: { getScriptProperties: () => ({ getProperties: () => ({ ...props }), setProperties: o => Object.assign(props, o), getProperty: k => props[k] ?? null, setProperty: (k, v) => props[k] = v }) } });
   vm.runInContext(require('fs').readFileSync(__dirname + '/mail.gs', 'utf8'), gs);
   const ask = o => gs.doPost({ postData: { contents: JSON.stringify(o) } });
   assert.equal(ask({ to: 'a@gmail.com', code: '123456' }), 'ok'); assert.equal(ask({ to: 'a@x.com', code: '123456' }), 'no'); assert.throws(() => ask({ op: 'get', id: 'x' }));
@@ -123,5 +126,15 @@ console.log(`ok: rules + 2000 full games, ${rounds} complete rounds`);
   assert.deepEqual(await makeStats({ call }).get(id), end); // still there after a restart
   await assert.rejects(makeStats({ call: async () => { throw new Error('no'); }, delays: [0, 1] }).add(id, []));
   assert.deepEqual([points(false, true, 41), points(true, true, 41), points(true, true, 21), points(true, false, 41)], [0, 20, 10, 5]);
-  console.log('ok: accounts and results');
+  // friends
+  const { makeSocial } = require('./social'), f = () => makeSocial({ call, pause: 0, retry: 1 }), [p, q, r] = ['1', '2', '3'].map(x => x.repeat(20)); let so = f();
+  await so.up(); so.touch(p, { n: 'Anas', av: 1 }); so.touch(q, { n: 'أنَس', av: 2 }); so.touch(r, { n: 'Sara', av: 3 });
+  assert.deepEqual(so.search(p, 'an'), []); assert.deepEqual(so.search(p, 'انس'), [q]); assert.deepEqual(so.search(q, 'AN'), [p]); assert.deepEqual(so.search(p, ' '), []);
+  assert.equal(so.ask(p, q), false); assert.equal(so.ask(p, q), false); assert.equal(so.users.get(q).rq.length, 1); assert.equal(so.rel(p, q), 'asked'); assert.equal(so.rel(q, p), 'asked-me');
+  assert.throws(() => so.accept(p, q)); assert.throws(() => so.accept(r, p)); so.accept(q, p); assert.equal(so.rel(p, q), 'friend'); assert.throws(() => so.ask(p, q)); assert.throws(() => so.ask(p, p));
+  so.ask(p, r); assert.equal(so.ask(r, p), true); so.ask(q, r); so.refuse(r, q); assert.equal(so.rel(q, r), 'none'); assert.throws(() => so.ask(p, 'f'.repeat(20)));
+  down = 1; so.touch(r, { p: 70 }); const err2 = console.error; console.error = () => {}; await so.idle(); console.error = err2;
+  so = f(); await so.up(); assert.equal(so.rel(p, q), 'friend'); assert.equal(so.users.get(r).p, 70); so.remove(p, q); assert.equal(so.rel(q, p), 'none'); await so.idle();
+  assert.throws(() => ask({ op: 'save', items: { 'x y': '1' } })); assert(!('u:' in JSON.parse(ask({ op: 'all', prefix: 'u:' })))); assert.equal(Object.keys(JSON.parse(ask({ op: 'all', prefix: 'u:' }))).length, 3);
+  console.log('ok: accounts, results, friends');
 })().catch(e => { console.error(e); process.exit(1); });

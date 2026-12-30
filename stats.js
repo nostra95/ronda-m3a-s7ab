@@ -26,4 +26,4 @@ function makeStats({ call = send, delays = [0, 2000, 10000, 60000] } = {}) {
 }
 // Beating people is worth more than beating bots, and points are never taken away.
 const points = (won, people, target) => !won ? 0 : !people ? 5 : target === 41 ? 20 : 10;
-module.exports = { makeStats, points };
+module.exports = { makeStats, points, send };
