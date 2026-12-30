@@ -36,7 +36,7 @@ L'la3eb kaykteb smito w Gmail dyalo, kaywslo code dyal 6 ar9am, w kayktbo f l'je
 - `public/index.html`: l'interface
 - `public/cards.webp`: 40 carta f tswira wa7da (10 f str: 1-7, 10, 11, 12; 3sa, sif, dhab, kass)
 - `public/home.svg`: rsem dyal l'qahwa
-- `public/sounds/`: les audios. Zid wla 7yed ay mp3 f dossier: `derba`, `rje3` (rje3 dderba), `missa`, `makla`, `makla-kbira` (2 cartes wla ktar mn tabla). L'jeu kaykhtar wa7ed 3chwa2iyan.
+- `public/sounds/`: les audios. Zid wla 7yed ay mp3 f dossier: `missa`, `ronda`, `tringa`, `sghira` (20), `kbira` (21), `derba` (dderba w rje3ha), `rje3` (ghir rje3 dderba). Ila kan ktar mn wa7ed, l'jeu kaykhtar 3chwa2iyan.
 - `test.js`: `node test.js`
 
 4 cartat l kol wa7ed f kol tar7, w tabla kat bda khawya. Ronda/tringa kay t7sbo ghir ila t3elno 9bel l'carta lwla.

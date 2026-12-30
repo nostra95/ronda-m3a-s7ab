@@ -10,7 +10,7 @@ const ART = Object.fromEntries([['/cards.webp', 'image/webp'], ['/home.svg', 'im
   const body = fs.readFileSync(path.join(__dirname, 'public', p));
   return [p, { body, type, tag: `"${createHash('sha1').update(body).digest('hex').slice(0, 16)}"` }];
 }));
-const SOUNDS = path.join(__dirname, 'public', 'sounds'), KINDS = ['derba', 'rje3', 'missa', 'makla', 'makla-kbira'];
+const SOUNDS = path.join(__dirname, 'public', 'sounds'), KINDS = ['derba', 'rje3', 'missa', 'ronda', 'tringa', 'sghira', 'kbira'];
 const AUDIO = { '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4', '.ogg': 'audio/ogg', '.wav': 'audio/wav' };
 // Any audio file dropped in public/sounds/<kind>/ is used, no code to change.
 const listSounds = kind => { try { return fs.readdirSync(path.join(SOUNDS, kind)).filter(f => !f.startsWith('.') && AUDIO[path.extname(f).toLowerCase()]).sort(); } catch { return []; } };

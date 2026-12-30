@@ -357,55 +357,20 @@ async function shrink(src) { // a small square photo, made here: the original ne
 function setPic(u) { myPic = u; usePic = true; mem.set('ronda:pic', u); mem.set('ronda:usepic', '1'); }
 let myAv = +(mem.get('ronda:av') ?? Math.floor(Math.random() * FACES.length)); if (!FACES[myAv]) myAv = 0; mem.set('ronda:av', myAv);
 
-// ---- Sound: everything is synthesised, no audio files
+// ---- Sound: only the recorded clips of public/sounds/<kind>/, the same one for every player
 let ac = null, muted = mem.get('ronda:mute') === '1';
 addEventListener('pointerdown', () => { try { ac ??= new AudioContext(); ac.resume(); } catch {} }, true);
-function voice(at, len, vol, wire) {
-  const g = ac.createGain(), t = ac.currentTime + at;
-  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + len); g.connect(ac.destination);
-  const src = wire(g, t); src.start(t); src.stop(t + len);
-}
-const tone = (at, from, to, len, vol, type = 'sine') => voice(at, len, vol, (g, t) => { const o = ac.createOscillator(); o.type = type; o.frequency.setValueAtTime(from, t); o.frequency.exponentialRampToValueAtTime(to, t + len * .6); o.connect(g); return o; });
-let hiss;
-const noise = (at, from, to, len, vol) => voice(at, len, vol, (g, t) => {
-  if (!hiss) { hiss = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = hiss.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
-  const b = ac.createBufferSource(), f = ac.createBiquadFilter(); b.buffer = hiss; f.type = 'bandpass'; f.Q.value = .9;
-  f.frequency.setValueAtTime(from, t); f.frequency.exponentialRampToValueAtTime(to, t + len); b.connect(f); f.connect(g); return b;
-});
-const pluck = (at, f, vol = .22) => { tone(at, f, f, .55, vol, 'triangle'); tone(at, f * 2, f * 2, .22, vol * .4, 'triangle'); };
-const dum = at => { tone(at, 150, 62, .38, .6); noise(at, 500, 200, .05, .3); };
-const tak = (at, v = .5) => { noise(at, 3800, 2400, .07, v); tone(at, 900, 620, .06, .16, 'triangle'); };
-const SFX = {
-  slap: () => { noise(0, 2400, 700, .08, .6); tone(0, 190, 80, .1, .35); },
-  sweep: () => noise(0, 900, 3600, .24, .22),
-  deal: i => noise(i * .09, 3200, 1500, .07, .28),
-  derba: () => { dum(0); tak(.16); },
-  five: () => { dum(0); tak(.14); tak(.24); dum(.36); tak(.5); },
-  ten: () => { dum(0); tak(.12); tak(.2); dum(.3); dum(.44); tak(.56); tak(.64); tak(.72, .7); },
-  missa: () => [587, 740, 880, 1175].forEach((f, i) => pluck(i * .08, f)),
-  ronda: () => [440, 587].forEach((f, i) => pluck(i * .13, f)),
-  tringa: () => [440, 587, 740, 880].forEach((f, i) => pluck(i * .11, f)),
-  turn: () => { pluck(0, 660, .12); pluck(.09, 880, .12); },
-  hurry: () => tone(0, 1000, 900, .06, .12, 'triangle'),
-  say: () => tone(0, 420, 760, .1, .2),
-  // a short phrase in hijaz
-  win: () => { [294, 311, 370, 392, 440, 392, 370, 440, 587].forEach((f, i) => pluck(i * .15, f, .26)); [0, .6, 1.2].forEach(dum); [.3, .45, .9, 1.05].forEach(x => tak(x, .3)); },
-  lose: () => [440, 392, 370, 311, 294].forEach((f, i) => pluck(i * .2, f, .2))
-};
-function sfx(n, x) { if (muted || !ac || ac.state !== 'running') return; try { SFX[n](x); } catch {} }
-const NOISE = { 'Derba': 'derba', 'B khamsa': 'five', 'B 3achra': 'ten', 'Missa': 'missa', 'Ronda': 'ronda', 'Tringa': 'tringa' };
 function drawMute() { $('mute').textContent = muted ? 'مسدودين' : 'خدامين'; $('mute').setAttribute('aria-pressed', !muted); }
 
-// ---- Recorded clips, picked at random for the situation (same one for every player)
 let clips = {}, playing = null;
-const ready = {}, CLIPPED = ['Derba', 'B khamsa', 'B 3achra', 'Missa'];
-function clipFor(mv) {
-  const has = l => mv.events.some(e => e.label === l);
-  const kinds = [mv.stole && 'rje3', has('Derba') && 'derba', has('Missa') && 'missa', mv.taken.length > 1 && 'makla-kbira', mv.taken.length && 'makla'].filter(Boolean);
-  if (kinds[0] === 'makla-kbira' && mv.luck % 2) kinds.shift(); // the long one only now and then
-  const list = clips[kinds.find(k => clips[k]?.length)];
-  return list && list[(mv.luck >> 1) % list.length];
+const ready = {}, waitingClips = [];
+// A hit takes one of the "derba" clips; hitting back also has its own ("rje3"), played half the time.
+function clipsFor(mv) {
+  const has = l => mv.events.some(e => e.label === l), pick = l => l?.length ? [l[(mv.luck >> 1) % l.length]] : [];
+  const own = mv.stole && clips.rje3?.length && (mv.luck % 2 || !clips.derba?.length);
+  return [...(own ? pick(clips.rje3) : mv.stole || has('Derba') ? pick(clips.derba) : []), ...(has('Missa') ? pick(clips.missa) : [])];
 }
+const say = kind => { const l = clips[kind]; if (l?.length) playClip(l[Math.floor(Math.random() * l.length)]); };
 const load = u => ready[u] ??= fetch(u).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => ac.decodeAudioData(b)).then(buf => {
   // bring quiet and loud recordings to about the same level
   const d = buf.getChannelData(0); let sum = 0, peak = 0, n = 0;
@@ -413,14 +378,20 @@ const load = u => ready[u] ??= fetch(u).then(r => { if (!r.ok) throw 0; return r
   return { buf, gain: Math.min(.17 / (Math.sqrt(sum / (n || 1)) || 1), .95 / (peak || 1)) };
 }).catch(() => { delete ready[u]; });
 addEventListener('pointerdown', () => { if (ac) Object.values(clips).flat().forEach(load); });
-function stopClip() { if (!playing) return; const { g, src } = playing, t = ac.currentTime; playing = null; g.gain.setTargetAtTime(0, t, .05); src.stop(t + .3); }
+function stopClip() { waitingClips.length = 0; if (!playing) return; const { g, src } = playing; if (!src) return; const t = ac.currentTime; g.gain.setTargetAtTime(0, t, .05); src.stop(t + .3); }
+// One after the other, so nobody is cut off. A clip that waited too long no longer fits what is on screen.
 async function playClip(u) {
   if (muted || !ac || ac.state !== 'running') return;
-  const c = await load(u); if (!c || muted) return;
-  stopClip();
-  const src = ac.createBufferSource(), g = ac.createGain(); src.buffer = c.buf; g.gain.value = c.gain;
-  src.connect(g); g.connect(ac.destination); src.start();
-  const me = playing = { src, g }; src.onended = () => { if (playing === me) playing = null; };
+  waitingClips.push({ u, at: Date.now() });
+  if (playing) return;
+  playing = {};
+  for (let x; (x = waitingClips.shift());) {
+    const c = await load(x.u); if (!c || muted || Date.now() - x.at > 4000) continue;
+    const src = ac.createBufferSource(), g = ac.createGain(); src.buffer = c.buf; g.gain.value = c.gain;
+    src.connect(g); g.connect(ac.destination); playing = { src, g };
+    await new Promise(r => { src.onended = r; src.start(); });
+  }
+  playing = null;
 }
 
 // ---- Motion. Cards keep their element from one state to the next and glide between places.
@@ -444,7 +415,6 @@ const bump = e => { if (e && !still.matches) e.animate([{ scale: 1 }, { scale: 1
 async function sweep(mv, s) {
   const ours = mv.seat % 2 === s.you % 2, to = rect($(ours ? 'pile0' : 'pile1').querySelector('.back')), hub = rect(tableEls.get(mv.card.id));
   const hits = [...document.querySelectorAll('#cards .hit')], n = hits.length;
-  setTimeout(sfx, 160, 'sweep');
   if (still.matches || !hub?.width) return sleep(150);
   if (mv.stole) {
     const b = $(ours ? 'pile1' : 'pile0').querySelector('.back'), m = rect(b);
@@ -468,7 +438,7 @@ async function shout(p, text, kind, ms) {
   shouting = true;
   for (let x; (x = shouts.shift());) {
     const d = el('div', 'shout t ' + x.kind), t = el('div'); t.append(el('small', '', x.p.name), el('b', '', x.text)); d.append(face4(x.p), t);
-    $('shout').replaceChildren(d); sfx({ sghira: 'missa', kbira: 'five' }[x.kind] || x.kind);
+    $('shout').replaceChildren(d); say(x.kind);
     await sleep(x.ms);
     if (!still.matches) await d.animate([{ opacity: 1 }, { opacity: 0, translate: '0px -14px' }], { duration: 180, fill: 'forwards' }).finished.catch(() => {});
   }
@@ -641,12 +611,9 @@ async function pump() {
     if (sent && !isNew && playing && s.phase === 'play' && (mv?.id || 0) === (S.move?.id || 0)) { S = s; continue; }
     if (isNew) {
       const took = mv.taken.length || mv.stole, land = early === mv.card.id ? 60 : 300, show = queue.length < 3;
-      if (show && early !== mv.card.id) setTimeout(sfx, 220, 'slap');
       if (show && (took || mv.events.length)) {
         draw(s, mv);
-        const said = clipFor(mv);
-        if (said) setTimeout(playClip, land + 60, said);
-        mv.events.filter(e => NOISE[e.label] && !(said && CLIPPED.includes(e.label))).forEach((e, i) => setTimeout(sfx, land + 80 + i * 380, NOISE[e.label]));
+        setTimeout(() => clipsFor(mv).forEach(playClip), land + 60);
         await sleep(land + (mv.events.length || mv.shown.length ? 950 : 200));
         if (me !== mine) continue;
         if (took) { await sweep(mv, s); if (me !== mine) continue; }
@@ -718,7 +685,6 @@ function playNow(c) {
   fanHand(S.hand.filter(x => x.id !== c.id).map(x => x.id), false);
   glide(e, old.get(c.id)); handEls.forEach((h, id) => glide(h, old.get(id), { low: true }));
   $('say').hidden = true; $('status').className = 't'; $('status').replaceChildren('لعبتي');
-  setTimeout(sfx, 220, 'slap');
   act('play', { card: c.id });
 }
 const teamName = (s, t) => t === s.you % 2 ? (s.size === 2 ? 'أنا' : 'حنا') : 'الخصم';
@@ -795,7 +761,7 @@ function draw(s, mv) {
   if (newDeal) {
     dealt = s.deal;
     const d = rect($('deck').querySelector('.back')), n = s.size;
-    [...handEls.values()].forEach((e, i) => { glide(e, d, { delay: 80 + i * 130, ms: 420, spin: -30, low: true }); sfx('deal', i * 1.5); });
+    [...handEls.values()].forEach((e, i) => { glide(e, d, { delay: 80 + i * 130, ms: 420, spin: -30, low: true }); });
     document.querySelectorAll('.who:not(.p0) .backs').forEach((b, k) => [...b.children].forEach((e, i) => glide(e, d, { delay: 80 + i * 130 + (k + 1) * 130 / n, ms: 420 })));
   } else handEls.forEach((e, id) => { if (old.has(id)) { if (S?.hand?.length !== cards.length) glide(e, old.get(id), { low: true }); } });
   const can = live && !sent && s.can;
@@ -806,7 +772,7 @@ function draw(s, mv) {
     return [`عندك ${ANN[can.tringa ? 'tringa' : 'ronda']} ديال ${can.ronda}، علنها:`, row];
   });
   if (!mv) {
-    if (my && !wasMine) { setTimeout(sfx, 350, 'turn'); try { navigator.vibrate?.(35); } catch {} }
+    if (my && !wasMine) try { navigator.vibrate?.(35); } catch {}
     wasMine = my;
   }
   if (!mv && (s.phase === 'roundEnd' || s.phase === 'over')) result(s); else if ($('result').open) $('result').close();
@@ -814,8 +780,6 @@ function draw(s, mv) {
 function tick() {
   const i = $('info'); if (!i) return;
   const left = deadline ? Math.ceil((deadline - Date.now()) / 1000) : 99;
-  if (left <= 5 && left > 0 && left !== tick.last) sfx('hurry');
-  tick.last = left;
   i.textContent = [i.dataset.base, left <= 15 ? `باقي ${Math.max(0, left)} ثواني` : ''].filter(Boolean).join('. ');
 }
 setInterval(tick, 500);
@@ -835,7 +799,6 @@ function result(s) {
   const key = `${s.round}/${s.move?.id}/${s.phase}`;
   if (over && ended !== key) {
     ended = key;
-    sfx(s.winner === mine ? 'win' : 'lose');
     if (s.winner === mine) for (let i = 0; i < 44; i++) {
       const b = el('i', 'bit');
       b.style.cssText = `left:${Math.random() * 100}vw;background:${['#f5c93b', '#c8322b', '#1f8a86', '#1f63b5'][i % 4]};animation-delay:${Math.random() * 1.2}s`;
@@ -845,7 +808,6 @@ function result(s) {
 }
 function bubble(seat, text) {
   if (!S || S.phase === 'lobby') return;
-  sfx('say');
   const w = document.querySelector(`.who[data-seat="${seat}"]`); if (!w) return;
   w.querySelector('.bubble')?.remove();
   const b = el('div', 'bubble t', text); w.append(b); setTimeout(() => b.remove(), 2500);
@@ -935,7 +897,7 @@ document.querySelectorAll('[data-x]').forEach(b => b.onclick = () => { then = nu
 $('talk').onclick = () => open('talkbox');
 $('says').append(...SAY.map((t, n) => { const b = el('button', 'btn alt', t); b.onclick = () => { $('talkbox').close(); act('emote', { n }); }; return b; }));
 drawMute(); drawProfile();
-$('mute').onclick = () => { muted = !muted; mem.set('ronda:mute', muted ? '1' : null); drawMute(); sfx('turn'); if (muted) stopClip(); };
+$('mute').onclick = () => { muted = !muted; mem.set('ronda:mute', muted ? '1' : null); drawMute(); if (muted) stopClip(); };
 for (const b of [$('mic'), $('micL')]) b.onclick = () => { mem.set('ronda:mic', micOn ? '0' : null); setMic(!micOn); };
 $('result').oncancel = e => e.preventDefault();
 
