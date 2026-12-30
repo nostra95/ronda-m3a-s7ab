@@ -21,7 +21,23 @@ G.play(g, 0, 'oros2'); G.play(g, 1, 'copas5'); assert.deepEqual(pts(g), []);
 // 1, 5, 10 in a row, pile moves each time
 g = setup(4, [c(12)], ['oros', 'copas', 'espadas', 'bastos'].map(s => [c(4, s), c(1, s)]));
 G.play(g, 0, 'oros4'); G.play(g, 1, 'copas4'); G.play(g, 2, 'espadas4'); G.play(g, 3, 'bastos4');
-assert.deepEqual(g.scores, [5, 11]); assert.deepEqual(g.piles, [0, 4]);
+assert.deepEqual(g.scores, [0, 10]); assert.deepEqual(g.piles, [0, 4]);
+// two players: whoever dropped the card hits back with its twin, and the first hit counts for nothing
+g = setup(2, [c(6), c(12)], [[c(5), c(5, 'bastos'), c(1)], [c(5, 'copas'), c(3), c(2)]]);
+G.play(g, 0, 'oros5'); G.play(g, 1, 'copas5');
+assert.deepEqual(g.scores, [0, 1]); assert.deepEqual(g.piles, [0, 3]);
+G.play(g, 0, 'bastos5');
+assert.deepEqual(g.scores, [5, 0]); assert.deepEqual(g.piles, [4, 0]); assert.equal(g.move.undone, 1); assert.deepEqual(g.table.map(x => x.r), [12]);
+// the missa that came with the first hit is cancelled too
+g = setup(2, [], [[c(5), c(5, 'bastos'), c(1)], [c(5, 'copas'), c(3), c(2)]]);
+G.play(g, 0, 'oros5'); G.play(g, 1, 'copas5'); assert.deepEqual(g.scores, [0, 2]);
+G.play(g, 0, 'bastos5'); assert.deepEqual(pts(g), [['B khamsa', 5], ['Missa', 1]]); assert.deepEqual(g.scores, [6, 0]);
+// too late once another card has been played, and an ordinary capture cannot be answered
+g = setup(2, [c(12)], [[c(5), c(1), c(5, 'bastos')], [c(5, 'copas'), c(3), c(2)]]);
+G.play(g, 0, 'oros5'); G.play(g, 1, 'copas5'); G.play(g, 0, 'oros1'); G.play(g, 1, 'oros3'); G.play(g, 0, 'bastos5');
+assert.deepEqual(g.scores, [0, 1]);
+g = setup(2, [c(5), c(12)], [[c(1), c(5, 'bastos')], [c(5, 'copas'), c(3)]]);
+G.play(g, 0, 'oros1'); G.play(g, 1, 'copas5'); G.play(g, 0, 'bastos5'); assert.deepEqual(g.scores, [0, 0]); assert.equal(g.move.stole, false);
 // announcements
 const settle = (n, ann) => { const g = setup(n, [], []); g.ann = ann; const m = { events: [] }; G.settleAnnouncements(g, m); return g.scores; };
 const R = r => ({ type: 'ronda', r }), T = r => ({ type: 'tringa', r });

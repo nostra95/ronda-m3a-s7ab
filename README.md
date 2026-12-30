@@ -25,6 +25,9 @@ Ay hébergeur kay9bel Node ghadi ykhddem (Render, Railway, Fly.io, VPS):
 - `game.js`: l9awa3id
 - `server.js`: les parties w l'online
 - `public/index.html`: l'interface
+- `public/cards.webp`: 40 carta f tswira wa7da (10 f str: 1-7, 10, 11, 12; 3sa, sif, dhab, kass)
+- `public/home.svg`: rsem dyal l'qahwa
+- `public/sounds/`: les audios. Zid wla 7yed ay mp3 f dossier: `derba`, `rje3` (rje3 dderba), `missa`, `makla`, `makla-kbira` (2 cartes wla ktar mn tabla). L'jeu kaykhtar wa7ed 3chwa2iyan.
 - `test.js`: `node test.js`
 
 L9awa3id mbniyin 3la https://www.pagat.com/fishing/ronda.html

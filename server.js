@@ -1,30 +1,38 @@
 // Ronda server: rooms, private hands, live updates (SSE). No dependencies.
 const http = require('http'), fs = require('fs'), os = require('os'), path = require('path');
-const { randomInt, randomBytes } = require('crypto');
+const { randomInt, randomBytes, createHash } = require('crypto');
 const G = require('./game');
 
 const PORT = process.env.PORT || 3000;
 const PAGE = path.join(__dirname, 'public', 'index.html');
+const ART = Object.fromEntries([['/cards.webp', 'image/webp'], ['/home.svg', 'image/svg+xml']].map(([p, type]) => {
+  const body = fs.readFileSync(path.join(__dirname, 'public', p));
+  return [p, { body, type, tag: `"${createHash('sha1').update(body).digest('hex').slice(0, 16)}"` }];
+}));
+const SOUNDS = path.join(__dirname, 'public', 'sounds'), KINDS = ['derba', 'rje3', 'missa', 'makla', 'makla-kbira'];
+const AUDIO = { '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4', '.ogg': 'audio/ogg', '.wav': 'audio/wav' };
+// Any audio file dropped in public/sounds/<kind>/ is used, no code to change.
+const listSounds = kind => { try { return fs.readdirSync(path.join(SOUNDS, kind)).filter(f => !f.startsWith('.') && AUDIO[path.extname(f).toLowerCase()]).sort(); } catch { return []; } };
 const rooms = new Map();
 const LETTERS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
-const BOTS = ['Bot Hmida', 'Bot Fatna', 'Bot L7aj'];
-const EMOTES = ['Tbarkllah!', 'Zwina!', 'Hahaha', 'Zreb chwiya', 'Ma t9e9ch', 'Bsa7tek'];
+const BOTS = [['حميدة', 0], ['فاطنة', 5], ['الحاج', 6]];
+const EMOTES = ['تبارك الله!', 'زوينة!', 'هههههه', 'زرب شوية', 'ما تقلقش', 'بصحتك'];
 
 const lan = () => Object.values(os.networkInterfaces()).flat()
   .find(i => i && i.family === 'IPv4' && !i.internal)?.address;
 const fail = (msg, code = 400) => Object.assign(new Error(msg), { code });
-const cleanName = s => String(s ?? '').replace(/[\u0000-\u001f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, '').trim().slice(0, 14) || 'La3b';
+const cleanName = s => String(s ?? '').replace(/[\u0000-\u001f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, '').trim().slice(0, 14) || 'لاعب';
 
 function makeRoom(size, target) {
-  if (rooms.size >= 2000) throw fail('Server 3amer, 3awed men be3d', 503);
+  if (rooms.size >= 2000) throw fail('السيرفر عامر، عاود من بعد', 503);
   let code;
   do code = Array.from({ length: 5 }, () => LETTERS[randomInt(LETTERS.length)]).join(''); while (rooms.has(code));
   const room = { code, size, target, seats: Array(size).fill(null), host: null, game: null, timer: null, touched: Date.now(), deadline: null };
   rooms.set(code, room);
   return room;
 }
-const human = name => ({ name: cleanName(name), token: randomBytes(18).toString('base64url'), streams: new Set(), bot: false });
-const bot = i => ({ name: BOTS[i % BOTS.length], bot: true, streams: new Set() });
+const human = b => ({ name: cleanName(b.name), av: Number.isInteger(b.av) && b.av >= 0 && b.av < 8 ? b.av : 0, token: randomBytes(18).toString('base64url'), streams: new Set(), bot: false });
+const bot = i => ({ name: BOTS[i % BOTS.length][0], av: BOTS[i % BOTS.length][1], bot: true, streams: new Set() });
 const online = p => p.bot || p.streams.size > 0;
 const anyOnline = r => r.seats.some(p => p && !p.bot && p.streams.size);
 
@@ -33,7 +41,7 @@ function view(room, seat) {
   const v = {
     code: room.code, size: room.size, target: room.target, you: seat, host: room.host, phase: g ? g.phase : 'lobby',
     players: room.seats.map((p, i) => p && {
-      name: p.name, bot: p.bot, online: online(p), count: g ? g.hands[i].length : 0, ann: g?.ann[i]?.type || null }),
+      vid: p.vid || null, mic: !!p.mic, name: p.name, av: p.av, bot: p.bot, online: online(p), count: g ? g.hands[i].length : 0, ann: g?.ann[i]?.type || null }),
   };
   if (g) Object.assign(v, {
     hand: g.hands[seat], table: g.table, deck: g.deck.length, turn: g.turn, dealer: g.dealer, scores: g.scores,
@@ -80,7 +88,7 @@ function leave(room, seat) {
 
 const find = b => {
   const room = rooms.get(String(b.room ?? '').toUpperCase());
-  if (!room) throw fail('Had l\'code ma kaynch', 404);
+  if (!room) throw fail('هاد الكود ما كاينش', 404);
   const seat = room.seats.findIndex(p => p && p.token && p.token === b.token);
   return { room, seat };
 };
@@ -88,7 +96,7 @@ const find = b => {
 const api = {
   create(b) {
     const room = makeRoom(b.size === 4 ? 4 : 2, b.target === 21 ? 21 : 41);
-    const p = human(b.name);
+    const p = human(b);
     room.seats[0] = p; room.host = 0;
     if (b.solo) begin(room);
     return { room: room.code, token: p.token };
@@ -96,30 +104,30 @@ const api = {
   join(b) {
     const { room, seat } = find(b);
     if (seat >= 0) return { room: room.code, token: b.token };
-    if (room.game) throw fail('L\'partie bdat deja');
+    if (room.game) throw fail('الطرح بدا ديجا');
     const free = room.seats.indexOf(null);
-    if (free < 0) throw fail('L\'partie 3amra');
-    const p = human(b.name);
+    if (free < 0) throw fail('الطابلة عامرة');
+    const p = human(b);
     room.seats[free] = p;
     push(room);
     return { room: room.code, token: p.token };
   },
   act(b) {
     const { room, seat } = find(b);
-    if (seat < 0) throw fail('Blastek ma b9atch f had l\'partie', 403);
+    if (seat < 0) throw fail('بلاصتك ما بقاتش فهاد الطرح', 403);
     room.touched = Date.now();
     const g = room.game, isHost = seat === room.host;
     switch (b.type) {
       case 'sit': {
         const to = b.seat;
-        if (g || !Number.isInteger(to) || to < 0 || to >= room.size || room.seats[to]) throw fail('Blassa machi khawya');
+        if (g || !Number.isInteger(to) || to < 0 || to >= room.size || room.seats[to]) throw fail('البلاصة ماشي خاوية');
         room.seats[to] = room.seats[seat]; room.seats[seat] = null;
         if (isHost) room.host = to;
         break;
       }
-      case 'start': if (g || !isHost) throw fail('Ghir moul l\'partie'); begin(room); break;
-      case 'play': if (!g) throw fail('Mazal ma bdat'); 
-        try { G.play(g, seat, b.card); } catch { throw fail('Machi nobtek'); }
+      case 'start': if (g || !isHost) throw fail('غير مول الطابلة'); begin(room); break;
+      case 'play': if (!g) throw fail('مازال ما بدا'); 
+        try { G.play(g, seat, b.card); } catch { throw fail('ماشي نوبتك'); }
         schedule(room); break;
       case 'next': if (g?.phase === 'roundEnd') { G.startRound(g); schedule(room); } break;
       case 'again': if (g?.phase === 'over' && isHost) { room.game = G.newGame(room.size, room.target); schedule(room); } break;
@@ -128,6 +136,17 @@ const api = {
         if (!EMOTES[b.n] || now - (p.said || 0) < 1500) return {};
         p.said = now;
         room.seats.forEach(q => q && send(q, 'emote', { seat, text: EMOTES[b.n] }));
+        return {};
+      }
+      case 'voice': {
+        if (!/^[a-z0-9]{8,24}$/.test(b.vid)) throw fail('?');
+        room.seats[seat].vid = b.vid; room.seats[seat].mic = !!b.on;
+        break;
+      }
+      case 'rtc': { // passes a call offer or answer between two players of this room; the sound itself never comes here
+        const from = room.seats[seat].vid, to = room.seats.find((q, i) => q && !q.bot && q.vid && q.vid === b.to && i !== seat);
+        if (!from || !to || !['offer', 'answer'].includes(b.kind) || typeof b.sdp !== 'string') return {};
+        send(to, 'rtc', { to: b.to, from, kind: b.kind, sdp: b.sdp });
         return {};
       }
       case 'leave': leave(room, seat); return {};
@@ -141,7 +160,7 @@ const api = {
 function readBody(req) {
   return new Promise((ok, no) => {
     let s = '';
-    req.on('data', d => { s += d; if (s.length > 4000) { no(fail('too big', 413)); req.destroy(); } });
+    req.on('data', d => { s += d; if (s.length > 24000) { no(fail('too big', 413)); req.destroy(); } });
     req.on('end', () => { try { const b = JSON.parse(s); b && typeof b === 'object' ? ok(b) : no(fail('bad json')); } catch { no(fail('bad json')); } });
     req.on('error', no);
   });
@@ -156,7 +175,19 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache', 'referrer-policy': 'no-referrer' });
       return res.end(fs.readFileSync(PAGE));
     }
-    if (req.method === 'GET' && name === 'info') return json(200, { lan: process.env.PORT ? null : lan() && `http://${lan()}:${PORT}` });
+    if (req.method === 'GET' && Object.hasOwn(ART, url.pathname)) {
+      const a = ART[url.pathname], head = { 'content-type': a.type, 'cache-control': 'public, max-age=3600', etag: a.tag };
+      if (req.headers['if-none-match'] === a.tag) { res.writeHead(304, head); return res.end(); }
+      res.writeHead(200, head);
+      return res.end(a.body);
+    }
+    if (req.method === 'GET' && url.pathname.startsWith('/sounds/')) {
+      let parts = []; try { parts = decodeURIComponent(url.pathname).split('/').slice(2); } catch {}
+      if (parts.length !== 2 || !KINDS.includes(parts[0]) || !listSounds(parts[0]).includes(parts[1])) return json(404, { error: 'not found' });
+      res.writeHead(200, { 'content-type': AUDIO[path.extname(parts[1]).toLowerCase()], 'cache-control': 'public, max-age=3600' });
+      return res.end(fs.readFileSync(path.join(SOUNDS, ...parts)));
+    }
+    if (req.method === 'GET' && name === 'info') return json(200, { sounds: Object.fromEntries(KINDS.map(k => [k, listSounds(k).map(f => `/sounds/${k}/${encodeURIComponent(f)}`)])), lan: process.env.PORT ? null : lan() && `http://${lan()}:${PORT}` });
     if (req.method === 'GET' && name === 'events') {
       const { room, seat } = find({ room: url.searchParams.get('room'), token: url.searchParams.get('token') });
       if (seat < 0) return json(403, { error: 'no' });
@@ -181,7 +212,7 @@ const server = http.createServer(async (req, res) => {
     json(404, { error: 'not found' });
   } catch (e) {
     if (!e.code || typeof e.code !== 'number') console.error(e);
-    if (!res.headersSent) json(typeof e.code === 'number' ? e.code : 500, { error: typeof e.code === 'number' ? e.message : 'Chi mochkil f server' });
+    if (!res.headersSent) json(typeof e.code === 'number' ? e.code : 500, { error: typeof e.code === 'number' ? e.message : 'شي مشكل فالسيرفر' });
   }
 });
 

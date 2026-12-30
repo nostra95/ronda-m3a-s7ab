@@ -94,25 +94,28 @@ function play(g, seat, id) {
   const events = [];
   const finalCard = !g.deck.length && g.hands.every(h => !h.length);
   const taken = captures(g.table, card.r);
-  let stole = false;
+  let stole = false, undone = 0;
 
   if (taken.length) {
     const caida = g.last === card.r;
     g.table = g.table.filter(c => !taken.includes(c));
     g.piles[team] += taken.length + 1;
     g.lastCap = team;
-    g.steal = caida ? { r: card.r, level: 1, count: taken.length + 1, team } : null;
+    g.steal = caida ? { r: card.r, level: 1, count: taken.length + 1, team, pts: 0 } : null;
     if (caida) add(g, team, 1, 'Derba', events);
     g.last = null;
-  } else if (g.n === 4 && g.steal && g.steal.r === card.r) {
-    // Third, then fourth equal card in a row: takes the pile back.
+  } else if (g.steal && g.steal.r === card.r) {
+    // Third, then fourth equal card in a row hits back: takes all those cards,
+    // and the points of the hit it answers are cancelled.
     const s = g.steal;
     stole = true;
+    undone = s.pts;
+    g.scores[s.team] -= undone;
     g.piles[s.team] -= s.count;
     g.piles[team] += s.count + 1;
     g.lastCap = team;
     add(g, team, s.level === 1 ? 5 : 10, s.level === 1 ? 'B khamsa' : 'B 3achra', events);
-    g.steal = { r: card.r, level: s.level + 1, count: s.count + 1, team };
+    g.steal = { r: card.r, level: s.level + 1, count: s.count + 1, team, pts: 0 };
     g.last = null;
   } else {
     g.table.push(card);
@@ -120,8 +123,9 @@ function play(g, seat, id) {
     g.steal = null;
   }
   if ((taken.length || stole) && !g.table.length && !finalCard) add(g, team, 1, 'Missa', events);
+  if (g.steal && (taken.length || stole)) g.steal.pts = events.reduce((n, e) => n + e.pts, 0);
 
-  g.move = { id: ++g.moveId, seat, card, before, taken: taken.map(c => c.id), stole, events, shown: [] };
+  g.move = { id: ++g.moveId, seat, card, before, taken: taken.map(c => c.id), stole, undone, events, shown: [], luck: randomInt(1e6) };
   g.turn = (seat + 1) % g.n;
   if (checkWin(g)) return g.move;
 
@@ -166,7 +170,7 @@ function botPick(g, seat) {
     let s;
     if (t.length) {
       s = 10 + t.length * 2 + (g.last === c.r ? 8 : 0) + (t.length === g.table.length ? 8 : 0);
-    } else if (g.n === 4 && g.steal && g.steal.r === c.r) s = 60;
+    } else if (g.steal && g.steal.r === c.r) s = 60;
     else {
       // Safer to leave a rank whose twin is also in this hand.
       s = g.hands[seat].filter(x => x.r === c.r).length * 2 - (g.table.length ? 0 : 1);
