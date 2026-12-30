@@ -28,7 +28,7 @@ L'la3eb kaykteb smito w Gmail dyalo, kaywslo code dyal 6 ar9am, w kayktbo f l'je
 - L'Gmail ma kaytsejjelch, w smiya w teswira kaynin f téléphone dyal l'la3eb.
 - `mail.gs` kaykhebbi l'matchs, l'points w akhir 10 (b ramz, machi b l'Gmail). Ila tbeddel: Déployer > Gérer les déploiements > crayon > Nouvelle version. **L'adresse khassha tb9a hiya hiya**, 7it l'comptes mrboutin biha.
 - Li qelleb b smiya kaychouf ghir smiya, avatar w niveau. L'da3wa katwsel ghir l li fate7 l'site.
-- Styles dyal tabla: `STYLES` w `.t1`, `.t2` f `public/index.html`.
+- Styles dyal tabla: `STYLES` w `.t1`, `.t2`, `.t3` (teswira: `moul.webp`) f `public/index.html`.
 - Points: rbe7 dde nnas 20 (10 f tar7 21), dde l'bot 5, lkhsara 0. Li khrej mn nness l'match kay7esbo lih khsara. Les niveaux: 0, 100, 300, 700, 1500, 3000, 6000 (`LEVELS` f `public/index.html`).
 
 ## Les fichiers

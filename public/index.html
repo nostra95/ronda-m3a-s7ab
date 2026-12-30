@@ -152,11 +152,26 @@ position:relative;height:100dvh;overflow:hidden;direction:ltr;background:radial-
 .t2 .tbl i:nth-child(5){--d:calc(var(--rim)*.94);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0 0 0 -.12'/%3E%3C/filter%3E%3Cpath d='M0 0h220v220H0z' filter='url(%23g)' opacity='.55'/%3E%3C/svg%3E"),radial-gradient(ellipse at 50% 38%,#23935a,#0f6238 55%,#07391f)}
 .t2 .tbl i:nth-child(5)::after{content:"";position:absolute;inset:calc(var(--rim)*.7);border:2px solid #ffffff2e;border-radius:inherit}
 .t2 .deco.pl{display:none}
+/* the owner's portrait: kept on the free side of the table, so the places move over a little */
+#game.t3{background:radial-gradient(ellipse at 50% 42%,#0000 35%,#050a10e6),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Cpath d='M0 0h80v80H0z' fill='%23142a38'/%3E%3Cpath d='M40 8 49 31 72 40 49 49 40 72 31 49 8 40 31 31z' fill='%231b3a4b'/%3E%3Cpath d='M40 20 60 40 40 60 20 40z' fill='none' stroke='%23d9862b' stroke-opacity='.4' stroke-width='2'/%3E%3C/svg%3E")}
+.t3 .tbl i{clip-path:none;border-radius:calc(clamp(30px,9dvh,70px) - var(--d))}
+.t3 .tbl i:nth-child(1){--d:0px;background:linear-gradient(#a81a20,#5c0a13)}
+.t3 .tbl i:nth-child(2){--d:calc(var(--rim)*.14);background:linear-gradient(100deg,#7d121a,#d22f2a 28%,#8f151d 60%,#c42826 85%,#7d121a)}
+.t3 .tbl i:nth-child(3){--d:calc(var(--rim)*.76);background:linear-gradient(100deg,#8d5a17,#ffdc7a 25%,#99611a 50%,#ffe08a 75%,#8d5a17)}
+.t3 .tbl i:nth-child(4){--d:calc(var(--rim)*.9);background:#1c0d08}
+.t3 .tbl i:nth-child(5){--d:calc(var(--rim)*.96);overflow:hidden;background:repeating-linear-gradient(128deg,#7a34120f 0 1px,#0000 1px 6px),radial-gradient(ellipse at 30% 35%,#ffc383,#f3a661 60%,#d97f3f)}
+.t3 .tbl i:nth-child(5)::before{content:"";position:absolute;top:0;bottom:0;left:-19dvh;aspect-ratio:1238/832;background:url(moul.webp) center/100% 100%;-webkit-mask:linear-gradient(90deg,#000 80%,#0000);mask:linear-gradient(90deg,#000 80%,#0000)}
+.t3 #cards{padding-left:calc(var(--tw)*.155)}
+@media not all and (orientation:portrait){
+#game.four.t3 #deck{top:auto;bottom:calc(var(--tb) + var(--rim) + 2dvh);left:calc(50% + var(--tw)/2 - var(--rim) - 10dvh);transform:translate(-50%,0)}
+#game.t3.t3 #pile0,#game.t3.t3 #pile1{left:calc(50% - var(--tw)/2 + var(--rim) + 5.5dvh)}}
+.t3 .slot{background:#3a140814;box-shadow:inset 0 0 0 2px #3a140840;color:#3a140859}
 .stybox{display:grid;gap:6px;font-weight:800;text-align:start;margin-top:14px}.stack .stybox,#lobby .stybox{margin:0}
-.styles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.look{display:grid;gap:4px;justify-items:center;font-weight:800;font-size:14px;padding:6px;border-radius:14px;border:2px solid var(--brass);background:#fff8e6;color:var(--ink)}
+.styles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.look{display:grid;gap:4px;justify-items:center;font-weight:800;font-size:12.5px;line-height:1.2;padding:5px;align-content:start;border-radius:14px;border:2px solid var(--brass);background:#fff8e6;color:var(--ink)}
 .look i{width:100%;height:46px;border-radius:9px}
 .s0 i{background:var(--zel) center/40px,#12605f;border:5px solid #d9982b}.s1 i{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='400'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006 .19' numOctaves='4' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .08 0 0 0 0 .02 1.5 0 0 0 -.42'/%3E%3C/filter%3E%3Cpath d='M0 0h600v400H0z' fill='%23a9652f'/%3E%3Cg%3E%3Cpath d='M0 0h600v80H0zM0 160h600v80H0zM0 320h600v80H0z' fill='%23b8733a'/%3E%3C/g%3E%3Cpath d='M0 0h600v400H0z' filter='url(%23g)'/%3E%3Cpath d='M0 80h600M0 160h600M0 240h600M0 320h600M0 0h600' stroke='%23381605' stroke-width='3'/%3E%3Cpath d='M0 83h600M0 163h600M0 243h600M0 323h600M0 3h600' stroke='%23e0a566' stroke-opacity='.45' stroke-width='1.500'/%3E%3Cpath d='M210 0v80M430 80v80M130 160v80M360 240v80M520 320v80' stroke='%23381605' stroke-width='2.500'/%3E%3C/svg%3E") center/210px;border:4px solid #c5cacc}.s2 i{background:radial-gradient(#23935a,#0a4a29);border:6px solid #1b1716;border-radius:22px}
+.s3 i{background:url(moul.webp) 62% 40%/190%;border:4px solid #b81f22}
 .look[aria-pressed=true]{background:var(--teal);color:#fff;border-color:var(--gold);box-shadow:0 0 0 2px var(--red)}
 #cards{display:grid;grid-template-columns:repeat(5,var(--cw));gap:clamp(5px,1.6dvh,14px);place-content:center;z-index:7;pointer-events:none}
 .slot{width:var(--cw);aspect-ratio:320/494;border-radius:calc(var(--cw)*.08);background:#ffffff0d;box-shadow:inset 0 0 0 2px #ffffff1c;position:relative;display:grid;place-items:center;font:400 calc(var(--cw)*.5)/1 Lalezar,Cairo;color:#ffffff24}
@@ -284,6 +299,7 @@ position:relative;height:100dvh;overflow:hidden;direction:ltr;background:radial-
 #cards{gap:3dvh 5px}
 .pot{width:27vw;right:auto;left:22%;top:calc(var(--rim) + 1dvh)}.cup{width:15vw;height:15vw;right:24%;bottom:auto;top:calc(var(--rim) + 2.5dvh)}.chips{width:17vw}.c1{right:24%;top:calc(var(--rim) + 2dvh)}.c2{right:auto;left:24%;bottom:auto;top:calc(var(--rim) + 3dvh)}
 .t2 .tbl i{border-radius:calc(clamp(44px,20vw,130px) - var(--d))}
+.t3 .tbl i:nth-child(5)::before{bottom:auto;height:46%;left:50%;transform:translateX(-58%);-webkit-mask:linear-gradient(90deg,#0000,#000 22%,#000 84%,#0000),linear-gradient(#000 74%,#0000);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,#0000,#000 22%,#000 84%,#0000),linear-gradient(#000 74%,#0000);mask-composite:intersect}.t3 #cards{padding:9dvh 0 0}
 #status{right:auto;left:50%;transform:translateX(-50%);bottom:calc(var(--hw)*1.544 + 4px);max-width:86vw;width:max-content}
 #hand{height:auto;bottom:-6px}
 #say{bottom:calc(var(--hw)*1.544 + 46px)}#side{right:0;left:0;margin:auto;top:auto;bottom:18px;width:min(60vw,280px)}#side table{font-size:17px}#side td,#side th{padding:1px 9px}#shout{top:calc(var(--tt) + 7dvh)}
@@ -950,8 +966,8 @@ function bubble(seat, text) {
 
 // ---- Buttons
 const open = id => { closeAll(); $(id).showModal(); };
-const STYLES = ['زليج', 'قهوة شعبية', 'پوكر'];
-let myStyle = Math.min(2, +mem.get('ronda:style') || 0);
+const STYLES = ['زليج', 'قهوة شعبية', 'پوكر', 'المعلم'];
+let myStyle = Math.min(3, +mem.get('ronda:style') || 0);
 function drawStyles() { // the host's choice while at a table, my own preference otherwise
   const now = me && last ? last.style : myStyle;
   document.querySelectorAll('.styles').forEach(box => box.replaceChildren(...STYLES.map((t, n) => {

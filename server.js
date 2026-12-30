@@ -7,7 +7,7 @@ const PORT = process.env.PORT || 3000;
 const codes = A.makeCodes(), stats = makeStats(), social = makeSocial({ call: store });
 const TURN = 30000;
 const PAGE = path.join(__dirname, 'public', 'index.html');
-const ART = Object.fromEntries([['/cards.webp', 'image/webp'], ['/home.svg', 'image/svg+xml']].map(([p, type]) => {
+const ART = Object.fromEntries([['/cards.webp', 'image/webp'], ['/home.svg', 'image/svg+xml'], ['/moul.webp', 'image/webp']].map(([p, type]) => {
   const body = fs.readFileSync(path.join(__dirname, 'public', p));
   return [p, { body, type, tag: `"${createHash('sha1').update(body).digest('hex').slice(0, 16)}"` }];
 }));
@@ -25,7 +25,7 @@ const lan = () => Object.values(os.networkInterfaces()).flat()
 const fail = (msg, code = 400) => Object.assign(new Error(msg), { code });
 const cleanName = s => String(s ?? '').replace(/[\u0000-\u001f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, '').trim().slice(0, 14) || 'لاعب';
 
-const STYLES = 3;
+const STYLES = 4;
 const styleOf = n => Number.isInteger(n) && n >= 0 && n < STYLES ? n : 0;
 function makeRoom(size, target, style) {
   if (rooms.size >= 2000) throw fail('السيرفر عامر، عاود من بعد', 503);
