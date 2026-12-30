@@ -25,13 +25,16 @@ Ay hébergeur kay9bel Node ghadi ykhddem (Render, Railway, Fly.io, VPS):
 L'la3eb kaykteb smito w Gmail dyalo, kaywslo code dyal 6 ar9am, w kayktbo f l'jeu. Les emails kaysifthom `mail.gs` (Google Apps Script) mn Gmail dyal moul l'jeu, ta9riban 100 f nhar.
 
 - `MAIL_URL`: l'adresse dyal `mail.gs` mn b3d ma deployitih. Khelliha serriya. Blaha, l'la3eb kaykhtar ghir smiya w teswira.
-- Ma kayn ta base de données: smiya w teswira kaynin f téléphone dyal l'la3eb, w l'Gmail ma kaytsejjelch.
+- L'Gmail ma kaytsejjelch, w smiya w teswira kaynin f téléphone dyal l'la3eb.
+- `mail.gs` kaykhebbi l'matchs, l'points w akhir 10 (b ramz, machi b l'Gmail). Ila tbeddel: Déployer > Gérer les déploiements > crayon > Nouvelle version. **L'adresse khassha tb9a hiya hiya**, 7it l'comptes mrboutin biha.
+- Points: rbe7 dde nnas 20 (10 f tar7 21), dde l'bot 5, lkhsara 0. Li khrej mn nness l'match kay7esbo lih khsara. Les niveaux: 0, 100, 300, 700, 1500, 3000, 6000 (`LEVELS` f `public/index.html`).
 
 ## Les fichiers
 
 - `game.js`: l9awa3id
 - `auth.js`: l'code dyal t2kid
-- `mail.gs`: kaysift l'code b Gmail
+- `mail.gs`: kaysift l'code b Gmail w kaykhebbi les résultats
+- `stats.js`: les résultats w l'points
 - `server.js`: les parties w l'online
 - `public/index.html`: l'interface
 - `public/cards.webp`: 40 carta f tswira wa7da (10 f str: 1-7, 10, 11, 12; 3sa, sif, dhab, kass)

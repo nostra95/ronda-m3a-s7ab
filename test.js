@@ -107,5 +107,21 @@ console.log(`ok: rules + 2000 full games, ${rounds} complete rounds`);
   c = make(); broken = true; const err = console.error; console.error = () => {}; await no(() => c.ask('a@gmail.com', 'i'), 502); console.error = err; broken = false; await c.ask('a@gmail.com', 'i'); // may retry at once
   assert.equal(A.who(s), A.who(A.session('ab@gmail.com'))); assert.notEqual(A.who(s), A.who(A.session('x')));
   assert.equal(A.who(s.slice(0, -2) + '..'), null); assert.equal(A.who('e30.x'), null); assert.equal(A.who(A.session('1', 0)), null); assert.equal(A.who(), null);
-  console.log('ok: accounts');
+  // results: kept by mail.gs, run here with stand-ins for Google's services
+  const vm = require('vm'), props = {}, { makeStats, points } = require('./stats');
+  const gs = vm.createContext({ ContentService: { createTextOutput: t => t }, MailApp: { sendEmail: m => box.push(m) }, LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) }, PropertiesService: { getScriptProperties: () => ({ getProperty: k => props[k] ?? null, setProperty: (k, v) => props[k] = v }) } });
+  vm.runInContext(require('fs').readFileSync(__dirname + '/mail.gs', 'utf8'), gs);
+  const ask = o => gs.doPost({ postData: { contents: JSON.stringify(o) } });
+  assert.equal(ask({ to: 'a@gmail.com', code: '123456' }), 'ok'); assert.equal(ask({ to: 'a@x.com', code: '123456' }), 'no'); assert.throws(() => ask({ op: 'get', id: 'x' }));
+  let down = 0; const call = async o => { if (down-- > 0) throw new Error('down'); return JSON.parse(ask(o)); };
+  const id = A.who(s), st = makeStats({ call, delays: [0, 1, 1] });
+  assert.deepEqual({ ...await st.get(id) }, { w: 0, l: 0, pts: 0, last: [] });
+  for (let i = 0; i < 12; i++) await st.add(id, ['k' + i, i, i % 3 ? 1 : 0, 41, 20, 'x', '', i % 3 ? 20 : 0]);
+  await st.add(id, ['k11', 11, 1, 41, 20, 'x', '', 20]); // sent twice, counted once
+  down = 2; const end = await st.add(id, ['k12', 12, 1, 41, 20, 'x', '', 20]);
+  assert.deepEqual([end.w, end.l, end.pts, end.last.length, end.last[0][0]], [9, 4, 180, 10, 'k12']);
+  assert.deepEqual(await makeStats({ call }).get(id), end); // still there after a restart
+  await assert.rejects(makeStats({ call: async () => { throw new Error('no'); }, delays: [0, 1] }).add(id, []));
+  assert.deepEqual([points(false, true, 41), points(true, true, 41), points(true, true, 21), points(true, false, 41)], [0, 20, 10, 5]);
+  console.log('ok: accounts and results');
 })().catch(e => { console.error(e); process.exit(1); });
