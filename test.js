@@ -70,6 +70,15 @@ deal(g => { assert.throws(() => G.declare(g, 0, 'tringa')); assert.throws(() => 
 { const g = setup(2, [c(6), c(12)], [[c(5), c(5, 'bastos'), c(1)], [c(5, 'copas'), c(3), c(2)]]); G.play(g, 0, 'oros5'); G.play(g, 1, 'copas5'); G.play(g, 0, 'bastos5');
   assert.deepEqual(g.tally.map(t => [t.derba, t.rje3, t.taken]), [[0, 1, 1], [1, 0, 1]]); }
 // the messages at 20 and at 21 or more, once each
+{ // the very last card, always the dealer's: taking with a 12 is +5, with a 1 it is +5 for the others
+  const end = (r, table, n = 2, deck = []) => { const h = Array.from({ length: n }, () => []); h[n - 1] = [c(r)]; const g = setup(n, table, h, { deck, turn: n - 1, dealer: n - 1, from: [0, 0], piles: [20, 18] }); G.play(g, n - 1, 'oros' + r); return g; };
+  let g = end(12, [c(12, 'copas')]); assert.deepEqual(pts(g), [['Akhir 12', 5]]); assert.deepEqual(g.scores, [0, 5]); assert.equal(g.won, 1);
+  g = end(1, [c(1, 'copas')]); assert.deepEqual(g.scores, [5, 0]); assert.equal(g.move.events[0].team, 0);
+  g = end(12, [c(12, 'copas')], 4); assert.deepEqual(g.scores, [0, 5]);
+  assert.deepEqual(end(12, [c(3)]).scores, [0, 0]); assert.deepEqual(end(1, [c(3)]).scores, [0, 0]); // nothing taken
+  assert.deepEqual(end(7, [c(7, 'copas')]).scores, [0, 0]);
+  const more = end(12, [c(12, 'copas')], 2, G.newDeck().slice(0, 8)); assert(!more.move.events.some(e => e.label === 'Akhir 12')); // not the last deal
+}
 { // each hand of 40 cards has a winner; what is received counts even when not declared
   const g = setup(2, [], [[c(5)], [c(6)]], { deck: [], from: [3, 9], scores: [6, 10], piles: [23, 17], lastCap: 0 });
   G.play(g, 0, 'oros5'); G.play(g, 1, 'oros6'); assert.equal(g.phase, 'roundEnd'); assert.equal(g.won, 0); assert.deepEqual(g.wins, [1, 0]);
@@ -92,7 +101,7 @@ for (let i = 0; i < 2000; i++) {
     G.play(g, g.turn, G.botPick(g, g.turn));
     if (g.phase === 'play') assert.equal(g.deck.length + g.table.length + g.piles[0] + g.piles[1] + g.hands.flat().length, 40);
   }
-  assert(g.scores[g.winner] >= g.target); assert(g.told[g.winner].kbira); assert(g.wins[0] + g.wins[1] <= g.round && g.wins[0] + g.wins[1] > 0);
+  assert(g.scores[g.winner] >= g.target); if (g.move.events.some(e => e.label.startsWith('Akhir'))) assert.equal(g.move.seat, g.dealer); assert(g.told[g.winner].kbira); assert(g.wins[0] + g.wins[1] <= g.round && g.wins[0] + g.wins[1] > 0);
 }
 console.log(`ok: rules + 2000 full games, ${rounds} complete rounds`);
 

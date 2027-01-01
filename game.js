@@ -154,6 +154,11 @@ function playCard(g, seat, id) {
     g.steal = null;
   }
   if ((taken.length || stole) && !g.table.length && !finalCard) add(g, team, 1, 'Missa', events);
+  // The dealer always plays the last card of the 40: taking with a 12 earns them 5, taking with a 1 gives 5 to the others.
+  if (finalCard && (taken.length || stole)) {
+    if (card.r === 12) add(g, team, 5, 'Akhir 12', events);
+    if (card.r === 1) add(g, 1 - team, 5, 'Akhir 1', events);
+  }
   if (g.steal && (taken.length || stole)) g.steal.pts = events.reduce((n, e) => n + e.pts, 0);
 
   const mine = g.tally[seat], hit = events.some(e => e.label === 'Derba'); // who hit whom: always the player just before
