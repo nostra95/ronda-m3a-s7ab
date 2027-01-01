@@ -23,6 +23,8 @@ const EMOTES = ['تبارك الله!', 'زوينة!', 'هههههه', 'زرب �
 const lan = () => Object.values(os.networkInterfaces()).flat()
   .find(i => i && i.family === 'IPv4' && !i.internal)?.address;
 const fail = (msg, code = 400) => Object.assign(new Error(msg), { code });
+// A message typed by a player: one line, no invisible direction tricks (the joiner inside emoji stays).
+const cleanText = s => [...String(s ?? '').slice(0, 400).replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]/g, ' ').replace(/[\u200b\u200e\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g, '').replace(/(\p{M}{4})\p{M}+/gu, '$1').replace(/\s+/g, ' ').trim()].slice(0, 80).join('');
 const cleanName = s => String(s ?? '').replace(/[\u0000-\u001f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, '').trim().slice(0, 14) || 'لاعب';
 
 const STYLES = 4;
@@ -295,9 +297,10 @@ const api = {
       case 'again': if (g?.phase === 'over' && isHost) { newGame(room); schedule(room); } break;
       case 'emote': {
         const p = room.seats[seat], now = Date.now();
-        if (!EMOTES[b.n] || now - (p.said || 0) < 1500) return {};
+        const text = typeof b.text === 'string' ? cleanText(b.text) : EMOTES[b.n];
+        if (!text || now - (p.said || 0) < 1500) return {};
         p.said = now;
-        room.seats.forEach(q => q && send(q, 'emote', { seat, text: EMOTES[b.n] }));
+        room.seats.forEach(q => q && send(q, 'emote', { seat, text }));
         return {};
       }
       case 'voice': {

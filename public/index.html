@@ -100,6 +100,7 @@ dialog dt{font-weight:800;margin-top:10px;color:#8c2316}dialog dd{margin:0}
 #faces .av{width:100%;height:100%;border-color:#fff}
 #faces [aria-checked=true] .av{border-color:var(--gold);box-shadow:0 0 0 4px var(--red)}
 .set{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:18px}
+#typed{margin-bottom:16px}#typed input{min-width:0}
 #says{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 
 #lobby{display:grid;place-items:center;padding-top:44px}
@@ -214,7 +215,7 @@ position:relative;height:100dvh;overflow:hidden;direction:ltr;background:radial-
 .p0 .backs{display:none}
 .call{position:absolute;top:-6px;left:50%;transform:translateX(-50%);background:var(--red);color:#fff;font:400 16px/1.3 Lalezar,Cairo;padding:0 10px;border-radius:99px;border:2px solid #fff3c4;white-space:nowrap;z-index:2}
 .p2 .call{top:auto;bottom:-20px}
-.bubble{position:absolute;top:100%;left:50%;transform:translate(-50%,4px);background:var(--cream);color:var(--ink);border:2px solid var(--brass);border-radius:14px;padding:4px 14px;white-space:nowrap;z-index:9;animation:pop .25s}
+.bubble{position:absolute;top:100%;left:50%;transform:translate(-50%,4px);background:var(--cream);color:var(--ink);border:2px solid var(--brass);border-radius:14px;padding:4px 14px;width:max-content;max-width:min(240px,56vw);overflow-wrap:anywhere;line-height:1.35;text-align:center;z-index:9;animation:pop .25s}
 .p0 .bubble{top:auto;bottom:calc(100% + 6px);left:0;transform:none}
 .p1 .bubble{left:auto;right:0;transform:translateY(4px)}.p3 .bubble{left:0;transform:translateY(4px)}
 #gear{position:absolute;z-index:5;top:max(8px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left))}
@@ -395,7 +396,7 @@ position:relative;height:100dvh;overflow:hidden;direction:ltr;background:radial-
 <dialog id="settings"><div class="panel stack"><h2 class="tab">الإعدادات</h2><button class="x" data-x aria-label="سد">✕</button>
   <div class="set"><span>الأصوات</span><button class="btn alt" id="mute"></button></div><div class="stybox" id="gsty"><span>شكل الطابلة</span><div class="styles"></div></div><button class="btn alt" data-rules>تعلم اللعب</button><button class="btn" id="quit2">خرج من الطرح</button></div></dialog>
 <dialog id="result"><div class="panel"><h2 class="tab" id="rt"></h2><table id="rtab"></table><div id="rhits"></div><div class="row"><button class="btn alt" id="rquit">خرج</button><button class="btn" id="rgo"></button></div></div></dialog>
-<dialog id="talkbox"><div class="panel"><h2 class="tab">هضر معاهم</h2><button class="x" data-x aria-label="سد">✕</button><div id="says"></div></div></dialog>
+<dialog id="talkbox"><div class="panel"><h2 class="tab">هضر معاهم</h2><button class="x" data-x aria-label="سد">✕</button><form id="typed" class="find"><label for="msg">كتب ليهم اللي بغيتي</label><div><input type="text" id="msg" maxlength="80" autocomplete="off" enterkeyhint="send" dir="auto"><button class="btn">صيفط</button></div></form><div id="says"></div></div></dialog>
 <dialog id="sure"><div class="panel"><h2 class="tab">بغيتي تخرج؟</h2><p>غادي ياخد بوت بلاصتك، وما تقدرش ترجع لهاد الطرح. وإلا بدا اللعب، كتحسب ليك خسارة.</p><div class="row"><button class="btn alt" data-x>بقى</button><button class="btn" id="really">خرج</button></div></div></dialog>
 <dialog id="rules"><div class="panel"><h2 class="tab">تعلم اللعب</h2><button class="x" data-x aria-label="سد">✕</button><dl style="margin:0 0 12px">
 <dt>الورق</dt><dd>40 ورقة، من 1 حتى 7، و10 و11 و12. كل واحد كياخد 4 فكل تفريقة، والطابلة كتبدا خاوية. فـ2 ضد 2، التفريقة الأخيرة فيها 2.</dd>
@@ -994,7 +995,7 @@ function bubble(seat, text) {
   if (!S || S.phase === 'lobby') return;
   const w = document.querySelector(`.who[data-seat="${seat}"]`); if (!w) return;
   w.querySelector('.bubble')?.remove();
-  const b = el('div', 'bubble t', text); w.append(b); setTimeout(() => b.remove(), 2500);
+  const b = el('div', 'bubble t', text); b.dir = 'auto'; w.append(b); setTimeout(() => b.remove(), 2500 + Math.max(0, text.length - 12) * 70); // longer to read, longer on screen
 }
 
 // ---- Buttons
@@ -1192,6 +1193,7 @@ document.querySelectorAll('[data-settings]').forEach(b => { b.innerHTML = GEAR; 
 document.querySelectorAll('[data-rules]').forEach(b => b.onclick = () => open('rules'));
 document.querySelectorAll('[data-x]').forEach(b => b.onclick = () => { then = null; b.closest('dialog').close(); });
 $('talk').onclick = () => open('talkbox');
+$('typed').onsubmit = e => { e.preventDefault(); const text = $('msg').value.trim(); if (!text) return; $('msg').value = ''; $('talkbox').close(); act('emote', { text }); };
 $('says').append(...SAY.map((t, n) => { const b = el('button', 'btn alt', t); b.onclick = () => { $('talkbox').close(); act('emote', { n }); }; return b; }));
 drawMute(); drawProfile();
 $('mute').onclick = () => { muted = !muted; mem.set('ronda:mute', muted ? '1' : null); drawMute(); if (muted) stopClip(); };
