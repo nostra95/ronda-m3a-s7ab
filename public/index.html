@@ -109,6 +109,11 @@ dialog dt{font-weight:800;margin-top:10px;color:#8c2316}dialog dd{margin:0}
 #seats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .seat{display:flex;align-items:center;gap:10px;text-align:start;background:var(--teal);color:var(--cream);border:2px solid var(--gold);border-radius:14px;padding:8px 10px;min-height:66px;overflow-wrap:anywhere;line-height:1.2}
 .seat .av{width:44px;height:44px}
+#seats h3{margin:0 0 -4px;font-size:15px}#teams{font-weight:800;font-size:14px;line-height:1.3}
+.seat.team1{background:#a3352a}.seat.free.team1{background:#fff8e6}.seat.can{cursor:pointer}.seat>span{min-width:0}
+.swap{margin-inline-start:auto;flex:none;width:36px;height:36px;border-radius:50%;background:#0003;color:var(--gold);display:grid;place-items:center}.swap svg{width:22px}.seat .badge+.swap{margin-inline-start:0}
+@media(max-width:600px){.seat.team0:not(.free),.seat.team1:not(.free){flex-wrap:wrap;gap:4px 8px;align-content:center}.seat.team0:not(.free)>span:not(.av),.seat.team1:not(.free)>span:not(.av){order:1;flex:1 0 100%}}
+.seat.picked{outline:3px solid var(--gold);outline-offset:2px}.seat.picked .swap{background:var(--gold);color:var(--ink)}.seat.here{border-style:dashed}
 .seat small{display:block;font-size:13px;opacity:.9}
 .seat.free{background:#fff8e6;color:var(--ink);border:2px dashed var(--brass);justify-content:center;text-align:center}
 
@@ -357,7 +362,7 @@ position:relative;height:100dvh;overflow:hidden;direction:ltr;background:radial-
 <main id="lobby" class="scene" hidden><div class="panel"><h2 class="tab">الطابلة</h2>
   <div>الكود ديال الطابلة<div id="code"></div></div>
   <div class="row"><button class="btn" id="copy">كوپي الليان</button><button class="btn alt" id="wa">صيفط فواتساب</button></div>
-  <div id="seats"></div>
+  <div id="seats"></div><small id="teams" role="status" hidden></small>
   <div id="wait"></div><div class="stybox" id="lsty"><span>شكل الطابلة</span><div class="styles"></div></div>
   <div class="row"><button class="btn alt" id="micL" hidden></button><button class="btn alt" id="quit1">خرج</button><button class="btn" id="start">بدا</button></div>
 </div></main>
@@ -805,18 +810,37 @@ async function pump() {
 
 // ---- Screens
 const url = () => (/^(localhost|127\.)/.test(location.hostname) && lanUrl ? lanUrl : location.origin) + '/?r=' + me.room;
+let picked = null; // the player the host is moving
 function lobby(s) {
   show('lobby');
   $('code').textContent = s.code;
-  $('seats').replaceChildren(...s.players.map((p, i) => {
-    const team = s.size === 4 ? (i % 2 ? 'الفرقة 2' : 'الفرقة 1') : '';
-    if (!p) { const b = el('button', 'seat free'), t = el('span', '', 'بلاصة خاوية'); t.append(el('small', '', s.size === 4 ? team + '، گلس هنا' : 'كنتسناو')); b.append(t); b.onclick = () => act('sit', { seat: i }); return b; }
-    const d = el('div', 'seat'), t = el('span', '', p.name + (i === s.you ? ' (أنا)' : ''));
-    t.append(el('small', '', [levelName(p.pts), team, i === s.host && 'مول الطابلة', !p.online && 'خرج'].filter(Boolean).join('، ')));
+  const four = s.size === 4, boss = four && s.you === s.host;
+  if (picked && (!boss || s.players[picked.i]?.name !== picked.name)) picked = null;
+  const choose = i => { // the host taps a player, then the place where they should go
+    const p = s.players[i];
+    if (picked && picked.i !== i) { act('swap', { a: picked.i, b: i }); picked = null; }
+    else picked = picked ? null : { i, name: p.name };
+    lobby(s);
+  };
+  $('seats').replaceChildren(...(four ? ['الفرقة 1', 'الفرقة 2'].map(t => el('h3', '', t)) : []), ...s.players.map((p, i) => {
+    const side = four ? ` team${i % 2}` : '';
+    if (!p) {
+      const b = el('button', `seat free${side}${picked ? ' here' : ''}`), t = el('span', '', 'بلاصة خاوية');
+      t.append(el('small', '', picked ? `حط ${picked.name} هنا` : four ? 'گلس هنا' : 'كنتسناو')); b.append(t); b.onclick = () => picked ? choose(i) : act('sit', { seat: i }); return b;
+    }
+    const on = picked?.i === i, d = el('div', `seat${side}${on ? ' picked' : picked ? ' here' : ''}`), t = el('span', '', p.name + (i === s.you ? ' (أنا)' : '')); d.dataset.seat = i;
+    t.append(el('small', '', [levelName(p.pts), i === s.host && 'مول الطابلة', !p.online && 'خرج'].filter(Boolean).join('، ')));
     d.append(face4(p), t);
     const bd = badge(s, i); if (bd) d.append(bd);
+    if (boss) {
+      const m = el('button', 'swap'); m.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h15l-4-4M20 16H5l4 4"/></svg>';
+      m.setAttribute('aria-label', picked && !on ? `بدل ${picked.name} مع ${p.name}` : `بدل البلاصة ديال ${p.name}`); m.setAttribute('aria-pressed', on);
+      d.append(m); d.classList.add('can'); d.onclick = e => { if (picked || !e.target.closest('.av') || !MAIL) { e.stopPropagation(); choose(i); } };
+    }
     return d;
   }));
+  $('teams').hidden = !boss;
+  $('teams').textContent = picked ? `فين بغيتي ${picked.name}؟ كليكي على البلاصة` : 'قاد الفرق: كليكي على لاعب، ومن بعد على البلاصة اللي بغيتيه فيها';
   const free = s.players.filter(p => !p).length, host = s.you === s.host;
   $('start').hidden = !host; $('lsty').hidden = !host; if (host) drawStyles();
   $('start').textContent = free ? 'بدا مع البوت' : 'بدا';
@@ -1077,7 +1101,7 @@ async function openStats(seat, person) { // no seat: my own, or a person found i
 }
 $('edit').onclick = () => openProf();
 $('foes').onclick = e => { const w = e.target.closest('.av')?.closest('.who'); if (w && MAIL && !last?.players[+w.dataset.seat]?.bot) openStats(+w.dataset.seat); };
-$('seats').addEventListener('click', e => { const w = e.target.closest('.av')?.closest('.seat'); if (w && MAIL) openStats([...$('seats').children].indexOf(w)); });
+$('seats').addEventListener('click', e => { const w = e.target.closest('.av')?.closest('.seat'); if (w && MAIL) openStats(+w.dataset.seat); });
 
 // ---- Friends and invitations
 let meES = null, meTry = 0, asking = null, palsBusy = 0;

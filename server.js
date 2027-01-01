@@ -284,6 +284,14 @@ const api = {
         if (isHost) room.host = to;
         break;
       }
+      case 'swap': { // the host arranges the teams before the start: seats 0 and 2 against 1 and 3
+        const { a, b: to } = b, ok = n => Number.isInteger(n) && n >= 0 && n < room.size;
+        if (!isHost) throw fail('غير مول الطابلة');
+        if (g || !ok(a) || !ok(to) || a === to) throw fail('ما يمكنش دابا');
+        [room.seats[a], room.seats[to]] = [room.seats[to], room.seats[a]];
+        if (room.host === a) room.host = to; else if (room.host === to) room.host = a;
+        break;
+      }
       case 'start': if (g || !isHost) throw fail('غير مول الطابلة'); begin(room); break;
       case 'play': if (!g) throw fail('مازال ما بدا'); 
         try { G.play(g, seat, b.card); } catch { throw fail('ماشي نوبتك'); }

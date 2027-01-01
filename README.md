@@ -32,6 +32,7 @@ L'la3eb kaykteb smito w Gmail dyalo, kaywslo code dyal 6 ar9am, w kayktbo f l'je
 - Akhir war9a (dima dyal li ferre9): ila kla b 12 +5 lih, ila kla b 1 +5 l'khasm. Ila ma kla walo w l'khasm howa akhir wa7ed kla, +5 l'khasm.
 - Trou7 (40 war9a): kayrbe7 li jab n9at ktar fihom, w ila t3adlo li 3ndo wra9 ktar (`closeHand` f `game.js`).
 - Ssout dyal l'le3ba kaynqess l 30% mlli chi wa7ed kaydwi (`hear`, `duck` f `public/index.html`).
+- 2 dde 2: moul tabla y9der ybeddel l'blayss 9bel ma ybda (`swap`). L'fer9a 1 = blassa 0 w 2, l'fer9a 2 = 1 w 3.
 - Points: rbe7 dde nnas 20 (10 f tar7 21), dde l'bot 5, lkhsara 0. Li khrej mn nness l'match kay7esbo lih khsara. Les niveaux: 0, 100, 300, 700, 1500, 3000, 6000 (`LEVELS` f `public/index.html`).
 
 ## Les fichiers
