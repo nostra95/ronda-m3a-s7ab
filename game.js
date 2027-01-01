@@ -158,7 +158,7 @@ function playCard(g, seat, id) {
   if (finalCard && (taken.length || stole)) {
     if (card.r === 12) add(g, team, 5, 'Akhir 12', events);
     if (card.r === 1) add(g, 1 - team, 5, 'Akhir 1', events);
-  }
+  } else if (finalCard && g.lastCap === 1 - team) add(g, 1 - team, 5, 'Akhir kla', events); // the others were the last to take
   if (g.steal && (taken.length || stole)) g.steal.pts = events.reduce((n, e) => n + e.pts, 0);
 
   const mine = g.tally[seat], hit = events.some(e => e.label === 'Derba'); // who hit whom: always the player just before

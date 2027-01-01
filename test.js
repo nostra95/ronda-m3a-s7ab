@@ -63,8 +63,8 @@ const deal = say => {
   const g = setup(2, [c(12)], [[c(5), c(5, 'copas')], [c(1), c(3)]], { deck: [], lastCap: 0 }); g.hold = g.hands.map(G.holding);
   say(g); G.play(g, 0, 'oros5'); assert.throws(() => G.declare(g, 0, 'ronda')); G.play(g, 1, 'oros1'); G.play(g, 0, 'copas5'); G.play(g, 1, 'oros3'); return g;
 };
-assert.deepEqual(deal(() => {}).scores, [0, 0]);
-assert.deepEqual(deal(g => G.declare(g, 0, 'ronda')).scores, [1, 0]);
+assert.deepEqual(deal(() => {}).scores, [5, 0]); // the 5 of the last to take, nothing for the ronda
+assert.deepEqual(deal(g => G.declare(g, 0, 'ronda')).scores, [6, 0]);
 deal(g => { assert.throws(() => G.declare(g, 0, 'tringa')); assert.throws(() => G.declare(g, 1, 'ronda')); assert.throws(() => G.declare(g, 0, 'constructor')); });
 // who hit whom, for the last report
 { const g = setup(2, [c(6), c(12)], [[c(5), c(5, 'bastos'), c(1)], [c(5, 'copas'), c(3), c(2)]]); G.play(g, 0, 'oros5'); G.play(g, 1, 'copas5'); G.play(g, 0, 'bastos5');
@@ -77,6 +77,10 @@ deal(g => { assert.throws(() => G.declare(g, 0, 'tringa')); assert.throws(() => 
   g = end(12, [c(12, 'copas')], 4); assert.deepEqual(g.scores, [0, 5]);
   assert.deepEqual(end(12, [c(3)]).scores, [0, 0]); assert.deepEqual(end(1, [c(3)]).scores, [0, 0]); // nothing taken
   assert.deepEqual(end(7, [c(7, 'copas')]).scores, [0, 0]);
+  const late = (by, n = 2) => { const h = Array.from({ length: n }, () => []); h[n - 1] = [c(3)]; const g = setup(n, [c(6)], h, { deck: [], turn: n - 1, dealer: n - 1, from: [0, 0], piles: [20, 18], lastCap: by }); G.play(g, n - 1, 'oros3'); return g; };
+  g = late(0); assert.deepEqual(pts(g)[0], ['Akhir kla', 5]); assert.equal(g.move.events[0].team, 0); assert.equal(g.scores[1], 0); // the others took last
+  assert(!late(1).move.events.some(e => e.label.startsWith('Akhir'))); assert(!late(null).move.events.some(e => e.label.startsWith('Akhir')));
+  g = late(0, 4); assert.equal(g.move.events[0].team, 0); assert(!late(1, 4).move.events.some(e => e.label.startsWith('Akhir'))); // the partner took last
   const more = end(12, [c(12, 'copas')], 2, G.newDeck().slice(0, 8)); assert(!more.move.events.some(e => e.label === 'Akhir 12')); // not the last deal
 }
 { // each hand of 40 cards has a winner; what is received counts even when not declared
@@ -101,7 +105,7 @@ for (let i = 0; i < 2000; i++) {
     G.play(g, g.turn, G.botPick(g, g.turn));
     if (g.phase === 'play') assert.equal(g.deck.length + g.table.length + g.piles[0] + g.piles[1] + g.hands.flat().length, 40);
   }
-  assert(g.scores[g.winner] >= g.target); if (g.move.events.some(e => e.label.startsWith('Akhir'))) assert.equal(g.move.seat, g.dealer); assert(g.told[g.winner].kbira); assert(g.wins[0] + g.wins[1] <= g.round && g.wins[0] + g.wins[1] > 0);
+  assert(g.scores[g.winner] >= g.target); { const last = g.move.events.filter(e => e.label.startsWith('Akhir')); assert(last.length < 2); if (last.length) assert.equal(g.move.seat, g.dealer); } assert(g.told[g.winner].kbira); assert(g.wins[0] + g.wins[1] <= g.round && g.wins[0] + g.wins[1] > 0);
 }
 console.log(`ok: rules + 2000 full games, ${rounds} complete rounds`);
 
