@@ -59,7 +59,7 @@ function view(room, seat) {
   };
   if (g) Object.assign(v, {
     can: g.hold[seat], deal: g.deal, hand: g.hands[seat], table: g.table, deck: g.deck.length, turn: g.turn, dealer: g.dealer, scores: g.scores,
-    piles: g.piles, move: g.move, summary: g.summary, winner: g.winner, round: g.round, tally: g.phase === 'over' ? g.tally : null,
+    piles: g.piles, move: g.move, summary: g.summary, winner: g.winner, round: g.round, wins: g.wins, won: g.won, tally: g.phase === 'over' ? g.tally : null,
     left: room.deadline ? Math.max(0, room.deadline - Date.now()) : null,
   });
   return v;

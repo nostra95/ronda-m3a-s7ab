@@ -70,6 +70,12 @@ deal(g => { assert.throws(() => G.declare(g, 0, 'tringa')); assert.throws(() => 
 { const g = setup(2, [c(6), c(12)], [[c(5), c(5, 'bastos'), c(1)], [c(5, 'copas'), c(3), c(2)]]); G.play(g, 0, 'oros5'); G.play(g, 1, 'copas5'); G.play(g, 0, 'bastos5');
   assert.deepEqual(g.tally.map(t => [t.derba, t.rje3, t.taken]), [[0, 1, 1], [1, 0, 1]]); }
 // the messages at 20 and at 21 or more, once each
+{ // each hand of 40 cards has a winner; what is received counts even when not declared
+  const g = setup(2, [], [[c(5)], [c(6)]], { deck: [], from: [3, 9], scores: [6, 10], piles: [23, 17], lastCap: 0 });
+  G.play(g, 0, 'oros5'); G.play(g, 1, 'oros6'); assert.equal(g.phase, 'roundEnd'); assert.equal(g.won, 0); assert.deepEqual(g.wins, [1, 0]);
+  G.startRound(g); assert.deepEqual([g.wins, g.won, g.from], [[1, 0], null, g.scores]);
+  const h = G.newGame(4); h.hold.forEach((x, i) => { assert.equal(h.tally[i].tringa, x?.tringa ? 1 : 0); assert.equal(h.tally[i].ronda, x && !x.tringa ? 1 : 0); });
+}
 const at = (score, target = 41) => { const g = setup(2, [], [[c(5), c(1)], [c(5, 'copas'), c(3)]], { scores: [0, score], target }); G.play(g, 0, 'oros5'); G.play(g, 1, 'copas5'); return g.move.marks; };
 assert.deepEqual(at(18), [{ seat: 1, kind: 'sghira' }]); assert.deepEqual(at(19), [{ seat: 1, kind: 'kbira' }]);
 assert.deepEqual(at(20), [{ seat: 1, kind: 'kbira' }]); assert.deepEqual(at(10), []); assert.deepEqual(at(19, 21), [{ seat: 1, kind: 'kbira' }]);
@@ -86,7 +92,7 @@ for (let i = 0; i < 2000; i++) {
     G.play(g, g.turn, G.botPick(g, g.turn));
     if (g.phase === 'play') assert.equal(g.deck.length + g.table.length + g.piles[0] + g.piles[1] + g.hands.flat().length, 40);
   }
-  assert(g.scores[g.winner] >= g.target); assert(g.told[g.winner].kbira);
+  assert(g.scores[g.winner] >= g.target); assert(g.told[g.winner].kbira); assert(g.wins[0] + g.wins[1] <= g.round && g.wins[0] + g.wins[1] > 0);
 }
 console.log(`ok: rules + 2000 full games, ${rounds} complete rounds`);
 

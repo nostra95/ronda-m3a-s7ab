@@ -14,7 +14,7 @@ function newDeck() {
 }
 
 function newGame(n, target = 41) {
-  const g = { n, target, scores: [0, 0], dealer: randomInt(n), moveId: 0, deal: 0, round: 0, told: [{}, {}],
+  const g = { n, target, scores: [0, 0], wins: [0, 0], dealer: randomInt(n), moveId: 0, deal: 0, round: 0, told: [{}, {}],
     tally: Array.from({ length: n }, () => ({ derba: 0, taken: 0, rje3: 0, missa: 0, ronda: 0, tringa: 0 })) };
   startRound(g);
   return g;
@@ -24,6 +24,8 @@ function startRound(g) {
   if (g.round) g.dealer = (g.dealer + 1) % g.n;
   g.round++;
   g.phase = 'play';
+  g.from = g.scores.slice();
+  g.won = null;
   g.deck = newDeck();
   g.table = [];
   g.piles = [0, 0];
@@ -44,6 +46,7 @@ function dealHands(g) {
   g.steal = null;
   g.ann = Array(g.n).fill(null);   // what each player declared, seen by all
   g.hold = g.hands.map(holding);   // what each player may declare, private
+  g.hold.forEach((h, i) => { if (h) g.tally[i][h.tringa ? 'tringa' : 'ronda']++; }); // received, declared or not
 }
 
 // The strongest pair, and the triple if there is one: { ronda: rank, tringa: rank }.
@@ -59,7 +62,6 @@ function declare(g, seat, type) {
   if (g.phase !== 'play' || !h || !['ronda', 'tringa'].includes(type) || !h[type]) throw new Error('nothing to declare');
   g.ann[seat] = { type, r: h[type] };
   g.hold[seat] = null;
-  g.tally[seat][type]++;
 }
 
 function add(g, team, pts, label, events) {
@@ -90,6 +92,7 @@ function captures(table, r) {
 function play(g, seat, id) {
   const was = g.scores.slice(), move = playCard(g, seat, id);
   move.marks = [];
+  if (g.phase !== 'play') closeHand(g);
   g.scores.forEach((now, team) => {
     const kind = now >= 21 ? 'kbira' : now === 20 ? 'sghira' : null;
     if (!kind || now <= was[team] || g.told[team][kind] || g.told[team].kbira) return;
@@ -99,6 +102,13 @@ function play(g, seat, id) {
     move.marks.push({ seat: by, kind });
   });
   return move;
+}
+
+// Who won these 40 cards: the most points made since they were dealt, then the most cards. Equal on both: nobody.
+function closeHand(g) {
+  const [a, b] = [0, 1].map(t => (g.scores[t] - g.from[t]) * 100 + g.piles[t]);
+  g.won = a === b ? null : a > b ? 0 : 1;
+  if (g.won !== null) g.wins[g.won]++;
 }
 
 function playCard(g, seat, id) {

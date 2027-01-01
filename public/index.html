@@ -236,6 +236,7 @@ position:relative;height:100dvh;overflow:hidden;direction:ltr;background:radial-
 #score td{padding:0 10px;font-size:14px}
 #score tr:nth-child(2) td{font:400 26px/1.15 Lalezar,Cairo;color:var(--gold)}
 #score .back{display:inline-block;width:12px;height:17px;border-width:1px;border-radius:2px;margin-right:6px;vertical-align:-3px;box-shadow:none}
+#score .wins td{background:var(--gold);color:var(--ink);font-weight:800;font-size:13px;line-height:20px;padding:0 6px}#score .wins b{font:400 19px/20px Lalezar,Cairo;margin-right:7px;display:inline-block;direction:ltr}#score .wins span{float:right}
 #score td+td,#score th+th{border-left:1px solid #f5c93b77}
 #deck{position:absolute;z-index:3;top:calc(var(--tt) + (100dvh - var(--tt) - var(--tb))/2);left:calc(50% + var(--tw)/2 - var(--rim) - 6.5dvh);transform:translate(-50%,-50%);display:grid;place-items:center}
 #deck .back{width:calc(var(--cw)*.72);aspect-ratio:320/494;transform:rotate(90deg);box-shadow:0 0 0 1px #0a2450,3px 0 0 #fff,4px 0 0 #0a2450,7px 0 0 #fff,8px 0 0 #0a2450}
@@ -256,7 +257,7 @@ position:relative;height:100dvh;overflow:hidden;direction:ltr;background:radial-
 .shout b{display:block;font:400 clamp(21px,min(7dvh,6.4vw),38px)/1.15 Lalezar,Cairo}
 .shout small{display:block;font-size:15px;font-weight:800;line-height:1.2}
 .shout.kbira{background:linear-gradient(#ffe06a,#f0ae24)}
-#side{position:absolute;z-index:5;right:max(12px,env(safe-area-inset-right));top:max(26%,104px);width:clamp(124px,calc(50vw - var(--tw)/2 - 14px),230px);pointer-events:none;text-align:center;font-weight:800;line-height:1.5;text-shadow:0 0 4px #150a1a,0 0 10px #150a1a,0 2px 3px #000;animation:pop .4s cubic-bezier(.2,1.2,.4,1)}
+#side{position:absolute;z-index:5;right:max(12px,env(safe-area-inset-right));top:max(26%,126px);width:clamp(124px,calc(50vw - var(--tw)/2 - 14px),230px);pointer-events:none;text-align:center;font-weight:800;line-height:1.5;text-shadow:0 0 4px #150a1a,0 0 10px #150a1a,0 2px 3px #000;animation:pop .4s cubic-bezier(.2,1.2,.4,1)}
 #side b{display:block;font:400 25px/1.2 Lalezar,Cairo;color:var(--gold)}#side table{margin:auto;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}#side td,#side th{padding:1px 3px;font-weight:800}#side tr:last-child td{color:var(--gold);font-size:19px}
 #say{position:absolute;z-index:8;left:max(10px,env(safe-area-inset-left));bottom:calc(max(10px,env(safe-area-inset-bottom)) + var(--as) + 34px);background:var(--cream);color:var(--ink);border:3px solid var(--gold);border-radius:18px;box-shadow:0 0 0 3px #3a1c0d,0 8px 18px #0009;padding:8px 14px 14px;text-align:center;font-weight:800;animation:sayin .3s .9s backwards cubic-bezier(.2,1.5,.4,1)}
 #say::after{content:"";position:absolute;top:100%;left:26px;border:12px solid #0000;border-top-color:var(--gold);border-bottom:0}
@@ -314,7 +315,7 @@ position:relative;height:100dvh;overflow:hidden;direction:ltr;background:radial-
 #game.four #pile1{top:auto;bottom:calc(var(--tb) + var(--rim) + 12px);right:calc(50% - var(--cw)*.28)}
 .deco{width:92px}.deco.pl{display:none}
 }
-@media(orientation:landscape) and (max-height:480px){#lobby{padding-top:32px}#lobby .panel{width:min(760px,100%);padding:27px 16px 11px;gap:7px}#code{font-size:30px;line-height:1;display:inline-block;margin-inline-start:12px;vertical-align:-5px}#lobby .seat{min-height:50px;padding:2px 10px}#lobby .seat .av{width:38px;height:38px}#wait{line-height:1.1}#micL:not([hidden]){flex-basis:0}#lobby .btn{min-height:44px;font-size:19px;padding:4px 10px}.wide{min-height:62px}.wide .big{font-size:24px}#arches{gap:16px}.arch{width:min(24vw,50dvh)}.arch small{font-size:12px}.sq{width:42px;height:42px}}
+@media(orientation:landscape) and (max-height:480px){#result{width:min(800px,96vw)}#result .panel{display:grid;grid-template-columns:2fr 3fr;gap:0 18px;align-items:start;padding-bottom:12px}#result .tab,#result .row{grid-column:1/-1}#result table,#rhits{margin-bottom:10px}#rhits section div{line-height:1.5;font-size:13px}#rhits .av{width:30px;height:30px}#rhits h3{font-size:15px;margin:0}#rhits section{padding:5px 10px}#lobby{padding-top:32px}#lobby .panel{width:min(760px,100%);padding:27px 16px 11px;gap:7px}#code{font-size:30px;line-height:1;display:inline-block;margin-inline-start:12px;vertical-align:-5px}#lobby .seat{min-height:50px;padding:2px 10px}#lobby .seat .av{width:38px;height:38px}#wait{line-height:1.1}#micL:not([hidden]){flex-basis:0}#lobby .btn{min-height:44px;font-size:19px;padding:4px 10px}.wide{min-height:62px}.wide .big{font-size:24px}#arches{gap:16px}.arch{width:min(24vw,50dvh)}.arch small{font-size:12px}.sq{width:42px;height:42px}}
 .bit{position:fixed;top:-30px;width:14px;height:14px;pointer-events:none;animation:fall 2.8s ease-in forwards;clip-path:polygon(50% 0,65% 35%,100% 50%,65% 65%,50% 100%,35% 65%,0 50%,35% 35%)}
 @keyframes fall{to{transform:translateY(110vh) rotate(700deg)}}
 @keyframes glow{50%{opacity:.25}}
@@ -323,8 +324,11 @@ position:relative;height:100dvh;overflow:hidden;direction:ltr;background:radial-
 #result table{width:100%;border-collapse:collapse;margin-bottom:18px;font-variant-numeric:tabular-nums}
 #result td,#result th{padding:6px 4px;border-bottom:1px solid #5a2d1433;text-align:center}
 #result td:first-child{text-align:start}
-#result #rhits{font-size:14px;background:#fff8e6;border-radius:12px}#result #rhits th{font-size:12px;line-height:1.2}#result #rhits tr:last-child td{font-size:14px;font-weight:600}#result #rhits tr td:first-child{font-weight:800}#rhits td:first-child{font-weight:800;overflow-wrap:anywhere}
-#rwho{list-style:none;padding:0;margin:-6px 0 16px;text-align:center;font-weight:800;line-height:1.6}
+#rhits{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}#rhits[hidden]{display:none}
+#rhits section{background:#fff8e6;border-radius:14px;padding:8px 10px;min-width:0}
+#rhits h3{display:flex;align-items:center;gap:8px;margin:0 0 4px;font-size:17px;overflow-wrap:anywhere;line-height:1.2}#rhits .av{width:38px;height:38px;flex:none}
+#rhits section div{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:14px;line-height:1.75}#rhits div span{overflow-wrap:anywhere}#rhits div b{font-variant-numeric:tabular-nums;font-size:16px}
+#rhits .hit{font-size:15px;color:#a3271b;font-weight:800;border-bottom:1px solid #5a2d1433;margin-bottom:2px}#rhits .hit b{font:400 23px/1.3 Lalezar,Cairo}
 #result tr:last-child td{font-weight:800;font-size:21px;border:0}
 #toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);background:var(--cream);color:var(--ink);border:2px solid var(--brass);font-weight:800;padding:10px 20px;border-radius:14px;z-index:30;max-width:92vw;user-select:text}
 #net{position:fixed;inset:0 0 auto;background:var(--red);color:#fff;text-align:center;font-weight:800;padding:4px;z-index:31}
@@ -390,7 +394,7 @@ position:relative;height:100dvh;overflow:hidden;direction:ltr;background:radial-
 <dialog id="stats"><div class="panel"><h2 class="tab">الپروفيل</h2><button class="x" data-x aria-label="سد">✕</button><div id="shead"></div><div id="sbody" style="display:grid;gap:14px"></div><button class="btn alt" id="edit">بدل سميتك ولا صورتك</button></div></dialog>
 <dialog id="settings"><div class="panel stack"><h2 class="tab">الإعدادات</h2><button class="x" data-x aria-label="سد">✕</button>
   <div class="set"><span>الأصوات</span><button class="btn alt" id="mute"></button></div><div class="stybox" id="gsty"><span>شكل الطابلة</span><div class="styles"></div></div><button class="btn alt" data-rules>تعلم اللعب</button><button class="btn" id="quit2">خرج من الطرح</button></div></dialog>
-<dialog id="result"><div class="panel"><h2 class="tab" id="rt"></h2><table id="rtab"></table><table id="rhits"></table><ul id="rwho"></ul><div class="row"><button class="btn alt" id="rquit">خرج</button><button class="btn" id="rgo"></button></div></div></dialog>
+<dialog id="result"><div class="panel"><h2 class="tab" id="rt"></h2><table id="rtab"></table><div id="rhits"></div><div class="row"><button class="btn alt" id="rquit">خرج</button><button class="btn" id="rgo"></button></div></div></dialog>
 <dialog id="talkbox"><div class="panel"><h2 class="tab">هضر معاهم</h2><button class="x" data-x aria-label="سد">✕</button><div id="says"></div></div></dialog>
 <dialog id="sure"><div class="panel"><h2 class="tab">بغيتي تخرج؟</h2><p>غادي ياخد بوت بلاصتك، وما تقدرش ترجع لهاد الطرح. وإلا بدا اللعب، كتحسب ليك خسارة.</p><div class="row"><button class="btn alt" data-x>بقى</button><button class="btn" id="really">خرج</button></div></div></dialog>
 <dialog id="rules"><div class="panel"><h2 class="tab">تعلم اللعب</h2><button class="x" data-x aria-label="سد">✕</button><dl style="margin:0 0 12px">
@@ -465,10 +469,14 @@ let myAv = +(mem.get('ronda:av') ?? Math.floor(Math.random() * FACES.length)); i
 
 // ---- Sound: the recorded clips of public/sounds/<kind>/, and the cards themselves, which are synthesised
 let ac = null, muted = mem.get('ronda:mute') === '1';
-addEventListener('pointerdown', () => { try { ac ??= new AudioContext(); ac.resume(); } catch {} }, true);
+addEventListener('pointerdown', () => { try { ac ??= new AudioContext(); ac.resume(); bus(); } catch {} }, true);
+let master = null, talking = false;
+function bus() { if (!master) { master = ac.createGain(); master.connect(ac.destination); } return master; } // every sound of the game goes through here
+// Turns the game down while somebody speaks, and back up once they have finished.
+function duck(on) { if (on === talking) return; talking = on; if (ac) bus().gain.setTargetAtTime(on ? .3 : 1, ac.currentTime, on ? .06 : .35); }
 function voice(at, len, vol, wire) {
   const g = ac.createGain(), t = ac.currentTime + at;
-  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + len); g.connect(ac.destination);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + len); g.connect(bus());
   const src = wire(g, t); src.start(t); src.stop(t + len);
 }
 const tone = (at, from, to, len, vol, type = 'sine') => voice(at, len, vol, (g, t) => { const o = ac.createOscillator(); o.type = type; o.frequency.setValueAtTime(from, t); o.frequency.exponentialRampToValueAtTime(to, t + len * .6); o.connect(g); return o; });
@@ -514,7 +522,7 @@ async function playClip(u) {
   for (let x; (x = waitingClips.shift());) {
     const c = await load(x.u); if (!c || muted || Date.now() - x.at > 4000) continue;
     const src = ac.createBufferSource(), g = ac.createGain(); src.buffer = c.buf; g.gain.value = c.gain;
-    src.connect(g); g.connect(ac.destination); playing = { src, g };
+    src.connect(g); g.connect(bus()); playing = { src, g };
     await new Promise(r => { src.onended = r; src.start(); });
   }
   playing = null;
@@ -676,6 +684,29 @@ async function setMic(on) {
   redraw();
   if (me) act('voice', { vid: VID, on });
 }
+// Speech is a level clearly above the usual noise of that microphone.
+function speech() { let floor = .01; return (v, min = .012) => { const on = v > Math.max(min, floor * 3); floor += (v - floor) * (v < floor ? .2 : .004); return on; }; }
+let ear = null, heard = 0; const earOf = new WeakMap();
+function myLevel() {
+  if (!mic || !ac || ac.state !== 'running') { if (!mic && ear) { ear.src.disconnect(); ear = null; } return 0; }
+  if (ear?.mic !== mic) { ear?.src.disconnect(); const a = ac.createAnalyser(), src = ac.createMediaStreamSource(mic); a.fftSize = 1024; src.connect(a); ear = { mic, a, src, d: new Float32Array(1024), is: speech() }; }
+  ear.a.getFloatTimeDomainData(ear.d); return Math.sqrt(ear.d.reduce((n, x) => n + x * x, 0) / 1024);
+}
+function hear() {
+  if (!calls.size) { if (ear) { ear.src.disconnect(); ear = null; } return duck(false); }
+  let now = false;
+  for (const c of calls.values()) {
+    const r = c.pc.getReceivers?.()[0], x = r?.getSynchronizationSources?.()[0]; if (!x) continue;
+    let e = earOf.get(c); if (!e) earOf.set(c, e = { is: speech(), t: 0 });
+    const fresh = x.rtpTimestamp !== e.t; e.t = x.rtpTimestamp; // no new packet: their microphone is off
+    if (e.is(fresh ? x.audioLevel || 0 : 0)) now = true;
+  }
+  // the phone's own speaker can leak into the microphone, so a clip being played asks for a louder voice
+  try { const v = myLevel(); if (ear && ear.is(v, playing ? .05 : .015)) now = true; } catch {}
+  if (now) heard = Date.now();
+  duck(Date.now() - heard < 900);
+}
+setInterval(hear, 90);
 function voiceSync(s) {
   last = s; drawMic();
   const mine = s.players[s.you], others = humans(s).filter(p => p !== mine);
@@ -831,8 +862,8 @@ function draw(s, mv) {
   // A stolen pile is worth more than one card, so only the new totals are shown once the cards land.
   const shownPiles = mv && S?.piles ? S.piles : s.piles;
   const was = $('score').dataset.key;
-  if (part('score', [order.map(t => [teamName(s, t), s.scores[t], shownPiles[t]])], () => [t => el('th', '', teamName(s, t)), t => el('td', '', s.scores[t]), t => { const d = el('td', '', shownPiles[t]); d.prepend(el('i', 'back')); d.setAttribute('aria-label', `${shownPiles[t]} ورقة`); return d; }].map(f => { const r = el('tr'); r.append(...order.map(f)); return r; })))
-    order.forEach((t, k) => { if (JSON.parse(was)[0][k][1] !== s.scores[t]) bump($('score').rows[1].cells[k]); });
+  if (part('score', [order.map(t => [teamName(s, t), s.scores[t], shownPiles[t], s.wins[t]])], () => [t => el('th', '', teamName(s, t)), t => el('td', '', s.scores[t]), t => { const d = el('td', '', shownPiles[t]); d.prepend(el('i', 'back')); d.setAttribute('aria-label', `${shownPiles[t]} ورقة`); return d; }].map(f => { const r = el('tr'); r.append(...order.map(f)); return r; }).concat((() => { const r = el('tr', 'wins'), d = el('td'); d.colSpan = 2; d.append(el('span', '', 'الطروح'), el('b', '', `${s.wins[order[0]]} - ${s.wins[order[1]]}`)); r.append(d); return r; })())))
+    order.forEach((t, k) => { if (JSON.parse(was)[0][k][1] !== s.scores[t]) bump($('score').rows[1].cells[k]); if (JSON.parse(was)[0][k][3] !== s.wins[t]) bump($('score').rows[3].querySelector('b')); });
   s.players.forEach((p, i) => {
     const pos = s.size === 2 ? (i === s.you ? 0 : 2) : (i - s.you + 4) % 4, face = JSON.stringify([p.name, p.av, p.pic]);
     let d = seatEls.get(i);
@@ -910,7 +941,7 @@ function draw(s, mv) {
   if (between) {
     const tb = el('table'), row = (t, f, tag = 'td') => { const r = el('tr'); r.append(el('th', '', t), ...order.map(x => el(tag, '', f(x)))); return r; };
     tb.append(row('', t => teamName(s, t), 'th'), row('الورق', t => s.summary.piles[t]), row('زادو', t => '\u200e+' + s.summary.bonus[t]), row('المجموع', t => s.scores[t]));
-    $('side').replaceChildren(el('b', '', 'سالا الورق'), tb);
+    $('side').replaceChildren(el('b', '', s.won == null ? 'تعادل' : s.won === mine ? 'هاد الطرح ' + (s.size === 2 ? 'ليك' : 'ليكم') : 'هاد الطرح للخصم'), tb);
   }
 }
 let clockSeat = -1, myClock = false;
@@ -932,21 +963,22 @@ function result(s) {
   $('rt').textContent = over ? (s.winner === mine ? 'ربحتي، تبارك الله!' : 'ربح الخصم') : 'سالا الورق';
   const rows = [['', ...o.map(t => teamName(s, t))]];
   if (s.summary) rows.push(['الورق', ...o.map(t => s.summary.piles[t])], ['فوق 20', ...o.map(t => '\u200e+' + s.summary.bonus[t])]);
-  rows.push([`المجموع من ${s.target}`, ...o.map(t => s.scores[t])]);
+  rows.push(['الطروح اللي ربح', ...o.map(t => s.wins[t])], [`المجموع من ${s.target}`, ...o.map(t => s.scores[t])]);
   $('rtab').replaceChildren(...rows.map((r, i) => { const tr = el('tr'); r.forEach(x => tr.append(el(i ? 'td' : 'th', '', x))); return tr; }));
   const hits = $('rhits'); hits.hidden = !s.tally;
   if (s.tally) {
-    const cols = [['derba', 'ضرب'], ['taken', 'تضرب'], ['rje3', 'رد الضربة'], ['missa', 'ميسة'], ['ronda', 'روندا'], ['tringa', 'ترينگا']];
-    const row = (tag, l) => { const r = el('tr'); l.forEach(x => r.append(el(tag, '', x))); return r; };
-    hits.replaceChildren(row('th', ['', ...cols.map(c => c[1])]), ...s.tally.map((x, i) => row('td', [s.players[i].name, ...cols.map(c => x[c[0]])])));
-    // a hit always lands on the player just before
-    $('rwho').replaceChildren(...s.tally.map((x, i) => [i, x.derba + x.rje3]).filter(x => x[1]).map(([i, n]) => el('li', '', `${s.players[i].name} ضرب ${s.players[(i - 1 + s.size) % s.size].name}: ${n}`)));
+    const row = (t, n, big) => { const d = el('div', big ? 'hit' : ''); d.append(el('span', '', t), el('b', '', n)); return d; };
+    hits.replaceChildren(...s.tally.map((x, i) => { // a hit always lands on the player just before
+      const p = s.players[i], d = el('section'), h = el('h3'); h.append(face4(p), p.name);
+      d.append(h, row(`ضرب ${s.players[(i - 1 + s.size) % s.size].name}`, x.derba + x.rje3, true), row('دار ميسة', x.missa), row('جاتو ترينگا', x.tringa), row('جاتو روندا', x.ronda));
+      return d;
+    }));
   }
   const wait = over && s.you !== s.host;
   $('rgo').textContent = over ? (wait ? 'كنتسناو مول الطابلة' : 'طرح آخر') : 'كمل';
   $('rgo').disabled = wait;
   $('rgo').onclick = () => act(over ? 'again' : 'next');
-  if (!$('result').open) { closeAll(); $('result').showModal(); }
+  if (!$('result').open) { closeAll(); $('result').showModal(); $('result').scrollTop = 0; }
   const key = `${s.round}/${s.move?.id}/${s.phase}`;
   if (over && ended !== key) {
     ended = key;
